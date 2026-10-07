@@ -342,7 +342,7 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
             "wordPop": num(wordpop, 0, 3.0, 1.0),
             "wordBounce": wordbounce if wordbounce in ("pop", "jump", "none") else "pop",
             "letterSpacing": num(letterspacing, -0.2, 1.0, 0.0),
-            "lineSpacing": num(linespacing, 0.5, 3.0, 1.15),
+            "lineSpacing": num(linespacing, 0.1, 3.0, 1.15),
         },
     }
     props["export"] = {
