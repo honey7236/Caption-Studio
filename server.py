@@ -296,6 +296,7 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
                  oneword: str = Form("false"), trkind: str = Form("fade"),
                  trscope: str = Form("line"), trdir: str = Form("out"),
                  wordpop: str = Form("1.0"), wordbounce: str = Form("pop"),
+                 letterspacing: str = Form("0"), linespacing: str = Form("1.15"),
                  outheight: str = Form("1080"), outquality: str = Form("high")):
     jd = job_dir(job)
     if not TEMPLATE_ID.match(template or ""):
@@ -340,6 +341,8 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
             "maxCharsPerLine": int(num(maxchars, 6, 60, 22)),
             "wordPop": num(wordpop, 0, 3.0, 1.0),
             "wordBounce": wordbounce if wordbounce in ("pop", "jump", "none") else "pop",
+            "letterSpacing": num(letterspacing, -0.2, 1.0, 0.0),
+            "lineSpacing": num(linespacing, 0.5, 3.0, 1.15),
         },
     }
     props["export"] = {

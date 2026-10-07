@@ -128,6 +128,7 @@ export const TEMPLATE_DEFAULTS = Object.fromEntries(
     font: d.font, color: d.color, accent: d.accent || d.color,
     size: d.size ?? 4.8, outline: d.outline ?? 4, caps: !!d.caps,
     words: d.words ?? 22, name: d.name, hint: d.hint,
+    ls: d.ls ?? 0, lh: d.lh ?? 1.15,
   }]),
 );
 
@@ -264,8 +265,8 @@ export function wordCss(def, st, o = {}) {
     fontFamily: (on && a.font && ffAct) || ff,
     fontStyle: on && a.italic ? "italic" : "normal",
     fontWeight: (on && a.weight) || def.weight || 800,
-    lineHeight: def.lh ?? 1.15,
-    letterSpacing: def.ls ? `${def.ls}em` : "normal",
+    lineHeight: st.lineSpacing != null ? st.lineSpacing : (def.lh ?? 1.15),
+    letterSpacing: st.letterSpacing != null ? `${st.letterSpacing}em` : (def.ls ? `${def.ls}em` : "normal"),
     textTransform: caps ? "uppercase" : "none",
     whiteSpace: "pre",
     color,
@@ -393,7 +394,10 @@ export function wordCss(def, st, o = {}) {
 
 /** CSS for the line wrapper (pill / card backgrounds) */
 export function lineCss(def, st) {
-  const s = { textAlign: def.align || "center" };
+  const s = {
+    textAlign: def.align || "center",
+    lineHeight: st?.lineSpacing != null ? st.lineSpacing : (def.lh ?? 1.15),
+  };
   if (def.rotate) s.transform = `rotate(${def.rotate}deg)`;
   const b = def.lineBg;
   if (!b) return s;

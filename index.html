@@ -229,6 +229,8 @@
         </div>
         <div class="row"><label>Fine Y</label><input type="range" id="posy" min="10" max="88" value="46"><span class="val" id="posyV"></span></div>
         <div class="row"><label>Per line</label><input type="range" id="maxchars" min="8" max="40" step="1" value="22"><span class="val" id="maxcharsV"></span></div>
+        <div class="row"><label>Letter Spacing</label><input type="range" id="letterspacing" min="-0.08" max="0.4" step="0.01" value="0"><span class="val" id="letterspacingV">0.00em</span></div>
+        <div class="row"><label>Line Spacing</label><input type="range" id="linespacing" min="0.8" max="2.0" step="0.05" value="1.15"><span class="val" id="linespacingV">1.15×</span></div>
         <div class="hint">Center / a touch above is the Instagram-safe zone — the top progress bar and the bottom caption + buttons stay clear.</div>
       </div>
 
@@ -337,7 +339,7 @@
   </aside>
 </main>
 
-<script src="/static/player.js?v=2.4"></script>
+<script src="/static/player.js?v=2.5"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -441,6 +443,7 @@ const S = {
   transition: { kind:"fade", scope:"line", dir:"out" },
   style: { font:"Inter", fontSizePct:3.0, color:"#ffffff", accent:"#c8ff00",
            outline:2, posYPct:46, uppercase:false, oneWord:false, maxCharsPerLine:26,
+           letterSpacing:0, lineSpacing:1.15,
            wordPop:1.0, wordBounce:"pop" },
 };
 
@@ -485,6 +488,8 @@ function cardPreview(key, customStyle = null){
     outline: activeStyle?.outline ?? def.outline ?? 4,
     uppercase: activeStyle?.uppercase ?? !!def.caps,
     font: activeStyle?.font || def.font,
+    letterSpacing: activeStyle?.letterSpacing != null ? activeStyle.letterSpacing : (def.ls ?? 0),
+    lineSpacing: activeStyle?.lineSpacing != null ? activeStyle.lineSpacing : (def.lh ?? 1.15),
     wordPop: activeStyle?.wordPop != null ? activeStyle.wordPop : 1.0,
     wordBounce: activeStyle?.wordBounce || "pop",
   };
@@ -608,11 +613,15 @@ function applyTemplateDefaults(t){
   if (d.outline != null) S.style.outline = d.outline;
   if (d.caps  != null) S.style.uppercase = d.caps;
   if (d.words != null) S.style.maxCharsPerLine = d.words;
+  if (d.ls != null) S.style.letterSpacing = d.ls;
+  else S.style.letterSpacing = 0;
+  if (d.lh != null) S.style.lineSpacing = d.lh;
+  else S.style.lineSpacing = 1.15;
   syncVals();
 }
 
 function bindControls(){
-  const map = { size:"fontSizePct", outline:"outline", posy:"posYPct", maxchars:"maxCharsPerLine" };
+  const map = { size:"fontSizePct", outline:"outline", posy:"posYPct", maxchars:"maxCharsPerLine", letterspacing:"letterSpacing", linespacing:"lineSpacing" };
   Object.keys(map).forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[map[id]] = +$("#"+id).value; syncVals(); push(); savePresetQuiet(); }));
   ["color","accent"].forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[id]=$("#"+id).value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); }));
   $("#font").addEventListener("change", ()=>{ S.style.font=$("#font").value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); });
@@ -665,6 +674,12 @@ function syncVals(){
   $("#maxcharsV").textContent = S.style.maxCharsPerLine;
   $("#size").value=S.style.fontSizePct; $("#outline").value=S.style.outline;
   $("#posy").value=S.style.posYPct; $("#maxchars").value=S.style.maxCharsPerLine;
+  const ls = S.style.letterSpacing != null ? +S.style.letterSpacing : 0;
+  $("#letterspacing").value = ls;
+  $("#letterspacingV").textContent = (ls >= 0 ? "+" : "") + ls.toFixed(2) + "em";
+  const lh = S.style.lineSpacing != null ? +S.style.lineSpacing : 1.15;
+  $("#linespacing").value = lh;
+  $("#linespacingV").textContent = lh.toFixed(2) + "×";
   $("#color").value=S.style.color; $("#accent").value=S.style.accent; $("#font").value=S.style.font;
   [...$("#caps").children].forEach(x=>x.classList.toggle("on",(x.dataset.v==="true")===S.style.uppercase));
   [...$("#grp").children].forEach(x=>x.classList.toggle("on",(x.dataset.v==="word")===S.oneWord));
@@ -958,6 +973,8 @@ async function doExport(){
   fd.append("wordbounce", S.style.wordBounce || "pop");
   fd.append("oneword", String(S.oneWord));
   fd.append("maxchars", S.style.maxCharsPerLine);
+  fd.append("letterspacing", S.style.letterSpacing != null ? String(S.style.letterSpacing) : "0");
+  fd.append("linespacing", S.style.lineSpacing != null ? String(S.style.lineSpacing) : "1.15");
   fd.append("outheight", $("#outh .on")?.dataset.v || "1080");
   fd.append("outquality", $("#outq .on")?.dataset.v || "high");
   fd.append("trkind", S.transition.kind);

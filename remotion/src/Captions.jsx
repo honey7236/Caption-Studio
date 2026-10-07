@@ -29,6 +29,7 @@ export const DEFAULT_PROPS = {
   style: {
     font: "Montserrat", fontSizePct: 5.0, color: "#FFFFFF", accent: "#FFFFFF",
     outline: 5, posYPct: 46, uppercase: false, oneWord: false, maxCharsPerLine: 22,
+    letterSpacing: 0, lineSpacing: 1.15,
     wordPop: 1.0, wordBounce: "pop",
   },
 };
@@ -161,8 +162,14 @@ function Line({ line, lineIndex, def, st, height, oneWord, trans, frames }) {
         position: "absolute", left: "5%", right: "5%",
         top: `${st.posYPct}%`, transform: "translateY(-50%)",
         textAlign: def.align || "center", fontSize,
+        lineHeight: st.lineSpacing != null ? st.lineSpacing : (def.lh ?? 1.15),
       }}>
-        <div style={{ ...lineCss(def, st), ...lineAnim, opacity: lineAnim.opacity ?? 1 }}>
+        <div style={{
+          ...lineCss(def, st),
+          ...lineAnim,
+          lineHeight: st.lineSpacing != null ? st.lineSpacing : (def.lh ?? 1.15),
+          opacity: lineAnim.opacity ?? 1,
+        }}>
           {line.map((w, i) => (
             <Word key={i} w={w} i={i} lineIndex={lineIndex} oneWord={oneWord} trans={trans}
               activeIdx={activeIdx} emphIdx={emphIdx} splash={splash} fps={fps}
