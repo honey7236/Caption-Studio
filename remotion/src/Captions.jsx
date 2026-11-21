@@ -188,8 +188,12 @@ function Line({ line, lineIndex, def, st, height, oneWord, trans, frames }) {
 export const Captions = (props) => {
   const p = { ...DEFAULT_PROPS, ...props, style: { ...DEFAULT_PROPS.style, ...(props.style || {}) } };
   const { fps } = useVideoConfig();
-  const key = TPL[p.template] ? p.template : "clean";
-  const def = TPL[key];
+  const custom = (p.customTemplate && (p.template === p.customTemplate.id || p.template === p.customTemplate.name))
+    ? p.customTemplate
+    : (p.customTemplates && p.customTemplates[p.template])
+    ? p.customTemplates[p.template]
+    : null;
+  const def = custom || TPL[p.template] || TPL.clean;
   const trans = { ...DEFAULT_PROPS.transition, ...(p.transition || {}) };
   const oneWord = !!p.style.oneWord;
   const maxChars = oneWord ? 99 : (p.style.maxCharsPerLine || def.words || 22);

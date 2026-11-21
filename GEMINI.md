@@ -101,6 +101,15 @@ Caption-Studio-Followers/
 5. Frontend polls `/api/render-progress/<job_id>` and updates progress bar.
 6. Server returns download URL `/api/file/<job_id>/captioned_<template>.mp4`.
 
+### 5. Custom Text Styles Creator & Presets System
+- **Custom Text Style Creator**: Users can design new caption templates from scratch in an interactive modal with live real-time preview ("The quick BROWN fox").
+  - Configurable typography: Font, case, letter-spacing (-0.1em to +0.4em), line-spacing (0.8x to 2.0x).
+  - Base effects: Clean, heavy stroke outline, multi-directional outline, 3D drop shadow, neon glow (with pulse option), linear gradient fill, and line box / pill.
+  - Spoken word animations: Accent color, solid pill/box with auto contrast, glowing gradient, bottom underline, scale (normal, 1.12x pop, 1.8x splash), entrance animation (pop bounce, drop slam, fade/none).
+  - Saved in `localStorage` (`capstudio.custom_text_styles`), registered dynamically into `window.CS.TPL`, `TEMPLATES`, and `TEMPLATE_DEFAULTS`, appearing in the Custom Text Styles shelf and Templates gallery with edit and delete capabilities.
+  - Headless export: `/api/render` receives `customtemplate` JSON; `server.py` and `Captions.jsx` dynamically resolve and render custom templates in MP4 export.
+- **Word Pop Entrance Fade Switch**: On/Off switch for entrance opacity fade during word bounce / pop animations (`wordFade: true/false`).
+
 ---
 
 ## Important Architectural Notes & Quirks

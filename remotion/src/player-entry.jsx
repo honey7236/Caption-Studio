@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
 import { Captions, DEFAULT_PROPS } from "./Captions.jsx";
-import { TPL, TEMPLATES, TEMPLATE_DEFAULTS, TRANSITIONS, wordCss, lineCss } from "./templates.js";
+import { TPL, TEMPLATES, TEMPLATE_DEFAULTS, TRANSITIONS, wordCss, lineCss, lightenHex, darkenHex, isLightColor } from "./templates.js";
 import { FONT_NAMES, fontFamily } from "./fonts.js";
 
 // In the browser preview there is no delayRender budget, so warm every font up
@@ -62,6 +62,30 @@ window.CS = {
   fontFamily,
   // the gallery cards render through the exact same style functions as the video
   wordCss, lineCss,
+  lightenHex, darkenHex, isLightColor,
+  registerTemplate(id, descriptor) {
+    TPL[id] = descriptor;
+    if (!TEMPLATES.includes(id)) TEMPLATES.unshift(id);
+    TEMPLATE_DEFAULTS[id] = {
+      font: descriptor.font,
+      color: descriptor.color,
+      accent: descriptor.accent || descriptor.color,
+      size: descriptor.size ?? 4.8,
+      outline: descriptor.outline ?? 4,
+      caps: !!descriptor.caps,
+      words: descriptor.words ?? 22,
+      name: descriptor.name,
+      hint: descriptor.hint,
+      ls: descriptor.ls ?? 0,
+      lh: descriptor.lh ?? 1.15,
+    };
+  },
+  unregisterTemplate(id) {
+    delete TPL[id];
+    delete TEMPLATE_DEFAULTS[id];
+    const idx = TEMPLATES.indexOf(id);
+    if (idx !== -1) TEMPLATES.splice(idx, 1);
+  },
   mount(el, initial) {
     if (root) {
       try { root.unmount(); } catch (e) {}

@@ -31,7 +31,7 @@ SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 # templates live in remotion/src/templates.js — the renderer falls back to
 # "clean" for anything it doesn't know, so we only need the id to be safe to
 # put in a filename.
-TEMPLATE_ID = re.compile(r"^[a-z][a-z0-9]{1,23}$")
+TEMPLATE_ID = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 LANG_CODE = re.compile(r"^[a-z]{2,3}(-[a-z]{2})?$")   # en, hi, gu, yue, hi-en …
 TRANSITIONS = {"none", "fade", "pop", "zoom", "scale", "slide-left", "slide-up"}
 # Only this machine may drive the app. Matching on the HOST (not an exact
@@ -298,6 +298,7 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
                  wordpop: str = Form("1.0"), wordbounce: str = Form("pop"),
                  wordfade: str = Form("true"),
                  letterspacing: str = Form("0"), linespacing: str = Form("1.15"),
+                 customtemplate: str = Form(None),
                  outheight: str = Form("1080"), outquality: str = Form("high")):
     jd = job_dir(job)
     if not TEMPLATE_ID.match(template or ""):
@@ -307,6 +308,14 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
     if not re.match(r"^[A-Za-z0-9 ]{1,40}$", font or ""):
         font = "Montserrat"
     hexcol = lambda c, d: c if re.match(r"^#[0-9A-Fa-f]{6}$", c or "") else d
+    custom_tpl = None
+    if customtemplate:
+        try:
+            custom_tpl = json.loads(customtemplate)
+            if not isinstance(custom_tpl, dict):
+                custom_tpl = None
+        except Exception:
+            custom_tpl = None
     try:
         wordlist = json.loads(words)
         assert isinstance(wordlist, list) and len(wordlist) < 4000
@@ -347,6 +356,8 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
             "lineSpacing": num(linespacing, 0.1, 3.0, 1.15),
         },
     }
+    if custom_tpl:
+        props["customTemplate"] = custom_tpl
     props["export"] = {
         "height": 720 if outheight == "720" else 1080,
         "crf": {"high": 18, "balanced": 22, "small": 27}.get(outquality, 20),

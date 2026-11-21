@@ -108,6 +108,56 @@
   .phead .pdel{ background:none; border:0; color:var(--dim); cursor:pointer; font-size:13px; padding:2px 6px; border-radius:4px; line-height:1; }
   .phead .pdel:hover{ color:#ff7a7a; background:rgba(255,100,100,.15); }
   .pprev{ background:#0a0c10; padding:14px 10px; min-height:68px; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
+
+  /* ---- custom text styles ---- */
+  .custom-styles-section{ padding:12px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .btn-create-style{ background:linear-gradient(135deg, #0ea5e9, #2563eb); color:#fff; border:0; border-radius:6px; padding:5px 11px; font-size:11px; font-weight:700; cursor:pointer; transition:.15s; display:inline-flex; align-items:center; gap:5px; box-shadow:0 2px 8px rgba(14,165,233,.25); }
+  .btn-create-style:hover{ opacity:.92; transform:translateY(-1px); box-shadow:0 3px 12px rgba(14,165,233,.4); }
+  .custom-styles-list{ display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; padding-right:2px; }
+  .cscard{ border:1px solid var(--line); border-radius:8px; background:var(--panel2); overflow:hidden; cursor:pointer; transition:.15s; }
+  .cscard:hover{ border-color:#0ea5e9; }
+  .cscard.on{ border-color:var(--ok); box-shadow:0 0 0 1px var(--ok); }
+  .cshead{ display:flex; align-items:center; justify-content:space-between; padding:7px 11px; font-size:11.5px; font-weight:700; background:rgba(0,0,0,.25); border-bottom:1px solid var(--line); }
+  .cshead .csinfo{ display:flex; align-items:baseline; gap:6px; min-width:0; overflow:hidden; }
+  .cshead .csname{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:130px; color:var(--ink); }
+  .cshead small{ color:var(--dim); font-weight:500; font-size:10px; }
+  .cshead .csbadge{ background:rgba(14,165,233,.18); color:#38bdf8; font-size:9.5px; padding:1px 5px; border-radius:4px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; border:1px solid rgba(14,165,233,.3); }
+  .cshead .csactions{ display:flex; align-items:center; gap:4px; }
+  .cshead .csbtn{ background:none; border:0; color:var(--dim); cursor:pointer; font-size:11.5px; padding:2px 5px; border-radius:4px; line-height:1; }
+  .cshead .csbtn:hover{ color:var(--ink); background:rgba(255,255,255,.08); }
+  .cshead .csbtn.del:hover{ color:#ff7a7a; background:rgba(255,100,100,.15); }
+  .csprev{ background:#0a0c10; padding:14px 10px; min-height:68px; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
+
+  /* ---- modal & builder ---- */
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,.78); backdrop-filter:blur(6px); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal-backdrop[hidden]{ display:none !important; }
+  .style-modal{ width:580px; max-width:96vw; max-height:92vh; background:#12151c; border:1px solid rgba(255,255,255,.14); border-radius:14px; display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,.8); overflow:hidden; animation:modalPop .2s cubic-bezier(.16,1,.3,1); }
+  @keyframes modalPop{ from{ opacity:0; transform:scale(.95) translateY(10px); } to{ opacity:1; transform:scale(1) translateY(0); } }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px; border-bottom:1px solid var(--line); background:#151821; }
+  .modal-title span{ font-size:14px; font-weight:800; color:var(--ink); display:block; }
+  .modal-title small{ font-size:11px; color:var(--dim); }
+  .modal-close{ background:none; border:0; color:var(--dim); font-size:16px; cursor:pointer; padding:4px 8px; border-radius:6px; line-height:1; }
+  .modal-close:hover{ color:var(--ink); background:rgba(255,255,255,.08); }
+  .style-preview-box{ margin:14px 16px 0; background:#080a0e; border:1px solid var(--line); border-radius:10px; padding:22px 14px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; min-height:90px; }
+  .preview-tag{ position:absolute; top:7px; left:9px; font-size:9px; font-weight:800; color:var(--dim); letter-spacing:.1em; text-transform:uppercase; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; }
+  .preview-display{ width:100%; display:flex; align-items:center; justify-content:center; }
+  .preview-display .pl{ max-width:100%; }
+  .modal-body{ padding:14px 16px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; }
+  .builder-sec{ background:#171a23; border:1px solid var(--line); border-radius:9px; padding:12px 14px; display:flex; flex-direction:column; gap:9px; }
+  .builder-sec-title{ font-size:11px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:.07em; margin-bottom:2px; }
+  .builder-sec .row{ margin:0; }
+  .builder-sec .row > label{ width:105px; font-size:12px; color:var(--ink); }
+  .builder-sec input[type=text]{ flex:1; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:12px; color:var(--ink); }
+  .builder-sec input[type=text]:focus{ border-color:#0ea5e9; outline:none; }
+  .seg-scroll{ display:flex; gap:5px; overflow-x:auto; padding-bottom:3px; }
+  .seg-scroll button{ flex:0 0 auto; background:var(--bg); border:1px solid var(--line); color:var(--dim); border-radius:6px; padding:6px 11px; font-size:11.5px; font-weight:600; cursor:pointer; }
+  .seg-scroll button.on{ background:#0ea5e9; color:#fff; border-color:#0ea5e9; }
+  .effect-sub{ display:flex; flex-direction:column; gap:9px; padding-top:6px; border-top:1px dashed var(--line); }
+  .modal-foot{ padding:12px 18px; border-top:1px solid var(--line); background:#151821; display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+  .btn-builder-cancel{ background:transparent; border:1px solid var(--line); color:var(--dim); border-radius:8px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer; }
+  .btn-builder-cancel:hover{ color:var(--ink); border-color:var(--dim); }
+  .btn-builder-save{ background:linear-gradient(135deg, #0ea5e9, #2563eb); border:0; color:#fff; border-radius:8px; padding:8px 18px; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 2px 10px rgba(14,165,233,.3); transition:.15s; }
+  .btn-builder-save:hover{ opacity:.93; box-shadow:0 4px 14px rgba(14,165,233,.45); }
   .tsearch-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--dim); margin-bottom:6px; font-weight:600; }
 
   /* ---- template gallery ---- */
@@ -295,6 +345,18 @@
         <div id="presetsList" class="presets-list"></div>
       </div>
 
+      <div class="custom-styles-section">
+        <div class="presets-header">
+          <div class="presets-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Custom Text Styles</span>
+            <span class="preset-badge" id="customStylesBadge">0</span>
+          </div>
+          <button class="btn-create-style" id="btnOpenStyleCreator" title="Create a brand new text style">+ Create Style</button>
+        </div>
+        <div id="customStylesList" class="custom-styles-list"></div>
+      </div>
+
       <div class="tsearch">
         <div class="tsearch-label">All Templates</div>
         <input id="tsearch" placeholder="Find a template">
@@ -345,7 +407,170 @@
   </aside>
 </main>
 
-<script src="/static/player.js?v=2.7"></script>
+<!-- Modal backdrop & Style Creator Dialog -->
+<div class="modal-backdrop" id="styleModalBackdrop" hidden>
+  <div class="style-modal" id="styleModal">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span id="styleModalHeading">Create New Text Style</span>
+        <small>Design a custom typography look with animations & effects</small>
+      </div>
+      <button class="modal-close" id="btnCloseStyleModal" type="button">✕</button>
+    </div>
+
+    <!-- Live Preview Sticky Header -->
+    <div class="style-preview-box">
+      <div class="preview-tag">LIVE PREVIEW</div>
+      <div class="preview-display" id="builderPreviewArea"></div>
+    </div>
+
+    <div class="modal-body">
+      <!-- Details -->
+      <div class="builder-sec">
+        <div class="builder-sec-title">Style Info & Font</div>
+        <div class="row">
+          <label>Style Name</label>
+          <input type="text" id="builderName" placeholder="e.g. Neon Cyber, Beast Gold" maxlength="32">
+        </div>
+        <div class="row">
+          <label>Tag / Hint</label>
+          <input type="text" id="builderHint" placeholder="e.g. cyan glow, bold stroke" maxlength="24">
+        </div>
+        <div class="row">
+          <label>Font</label>
+          <select id="builderFont" style="flex:1"></select>
+        </div>
+        <div class="row">
+          <label>Letter Spacing</label>
+          <input type="range" id="builderLs" min="-0.10" max="0.40" step="0.02" value="0.00">
+          <span class="val" id="builderLsV">0.00em</span>
+        </div>
+        <div class="row">
+          <label>Line Spacing</label>
+          <input type="range" id="builderLh" min="0.80" max="2.00" step="0.05" value="1.15">
+          <span class="val" id="builderLhV">1.15×</span>
+        </div>
+        <div class="row">
+          <label>Letter Case</label>
+          <div class="seg" id="builderCaps">
+            <button data-v="true" class="on" type="button">UPPERCASE</button>
+            <button data-v="false" type="button">Normal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colors -->
+      <div class="builder-sec">
+        <div class="builder-sec-title">Colors</div>
+        <div class="row">
+          <label>Base Text</label>
+          <span class="swatch"><input type="color" id="builderColor" value="#FFFFFF"> <span id="builderColorHex">#FFFFFF</span></span>
+        </div>
+        <div class="row">
+          <label>Accent / Active</label>
+          <span class="swatch"><input type="color" id="builderAccent" value="#22D3EE"> <span id="builderAccentHex">#22D3EE</span></span>
+        </div>
+      </div>
+
+      <!-- Base Typography Effect -->
+      <div class="builder-sec">
+        <div class="builder-sec-title">Base Text Effect</div>
+        <div class="seg-scroll" id="builderBaseEffect">
+          <button data-v="clean" class="on" type="button">Clean</button>
+          <button data-v="stroke" type="button">Heavy Stroke</button>
+          <button data-v="outline" type="button">Outline</button>
+          <button data-v="shadow" type="button">3D Shadow</button>
+          <button data-v="glow" type="button">Neon Glow</button>
+          <button data-v="gradient" type="button">Gradient</button>
+          <button data-v="linebg" type="button">Line Box</button>
+        </div>
+
+        <div id="subStroke" class="effect-sub" hidden>
+          <div class="row"><label>Stroke Size</label><input type="range" id="builderStrokeW" min="0.01" max="0.10" step="0.005" value="0.05"><span class="val" id="builderStrokeWV">0.05em</span></div>
+          <div class="row"><label>Stroke Color</label><span class="swatch"><input type="color" id="builderStrokeC" value="#000000"><span id="builderStrokeCHex">#000000</span></span></div>
+        </div>
+
+        <div id="subOutline" class="effect-sub" hidden>
+          <div class="row"><label>Outline Width</label><input type="range" id="builderOutlineW" min="1" max="10" step="1" value="4"><span class="val" id="builderOutlineWV">4</span></div>
+        </div>
+
+        <div id="subShadow" class="effect-sub" hidden>
+          <div class="row"><label>Shadow Depth</label><input type="range" id="builderShadowD" min="0.02" max="0.15" step="0.01" value="0.07"><span class="val" id="builderShadowDV">0.07em</span></div>
+          <div class="row"><label>Shadow Color</label><span class="swatch"><input type="color" id="builderShadowC" value="#000000"><span id="builderShadowCHex">#000000</span></span></div>
+        </div>
+
+        <div id="subGlow" class="effect-sub" hidden>
+          <div class="row"><label>Glow Radius</label><input type="range" id="builderGlowR" min="0.10" max="0.80" step="0.05" value="0.40"><span class="val" id="builderGlowRV">0.40em</span></div>
+          <div class="row"><label>Pulse Glow</label>
+            <div class="seg" id="builderGlowPulse">
+              <button data-v="true" class="on" type="button">On</button>
+              <button data-v="false" type="button">Off</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="subGradient" class="effect-sub" hidden>
+          <div class="row"><label>Angle</label>
+            <div class="seg" id="builderGradAngle">
+              <button data-v="180" class="on" type="button">Vertical</button>
+              <button data-v="90" type="button">Horizontal</button>
+              <button data-v="135" type="button">Diagonal</button>
+            </div>
+          </div>
+          <div class="row"><label>End Color</label><span class="swatch"><input type="color" id="builderGradEnd" value="#FF5C39"><span id="builderGradEndHex">#FF5C39</span></span></div>
+        </div>
+
+        <div id="subLineBg" class="effect-sub" hidden>
+          <div class="row"><label>Box Color</label><span class="swatch"><input type="color" id="builderLineBgC" value="#111827"><span id="builderLineBgCHex">#111827</span></span></div>
+          <div class="row"><label>Box Shape</label>
+            <div class="seg" id="builderLineRadius">
+              <button data-v="0.15" class="on" type="button">Rounded</button>
+              <button data-v="0.45" type="button">Full Pill</button>
+              <button data-v="0" type="button">Square</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spoken Word Highlight Effect -->
+      <div class="builder-sec">
+        <div class="builder-sec-title">Spoken Word Highlight & Motion</div>
+        <div class="row">
+          <label>Highlight</label>
+          <div class="seg-scroll" id="builderActLook">
+            <button data-v="color" class="on" type="button">Color Accent</button>
+            <button data-v="box" type="button">Solid Box</button>
+            <button data-v="grad" type="button">Accent Gradient</button>
+            <button data-v="underline" type="button">Underline</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Word Scale</label>
+          <div class="seg" id="builderActScale">
+            <button data-v="1.0" type="button">1.0× (None)</button>
+            <button data-v="1.12" class="on" type="button">1.12× (Pop)</button>
+            <button data-v="1.8" type="button">1.8× (Splash)</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Entrance</label>
+          <div class="seg" id="builderEnter">
+            <button data-v="pop" class="on" type="button">Pop Bounce</button>
+            <button data-v="drop" type="button">Drop Slam</button>
+            <button data-v="none" type="button">Fade / None</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn-builder-cancel" id="btnCancelStyleModal" type="button">Cancel</button>
+      <button class="btn-builder-save" id="btnSaveCustomStyle" type="button">Save & Apply Style ✓</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/player.js?v=2.8"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -459,12 +684,15 @@ function openEditor(){
 
   $("#font").innerHTML = ((window.CS && window.CS.FONTS) || ["Montserrat"]).map(f=>`<option>${f}</option>`).join("");
 
+  initCustomStyles();
   if (!restorePreset()) applyTemplateDefaults(S.template);   // first run: use the template's own look
   buildTabs();
   renderUserPresets();
+  renderCustomStyles();
   buildGallery();
   buildTransitions();
   bindControls();
+  bindCustomStyleBuilder();
   buildWords();
   syncVals();
   CS.mount($("#player"), { ...META, words: WORDS, template: S.template, style: S.style, transition: S.transition });
@@ -531,11 +759,12 @@ function buildGallery(){
   (CS.TEMPLATES || []).forEach(k => {
     const d = TD()[k] || {};
     if (q && !((d.name||k) + " " + (d.hint||"")).toLowerCase().includes(q)) return;
+    const isCust = !!(TPL()[k]?.isCustomStyle);
     const card = document.createElement("div");
     card.className = "tcard" + (k === S.template ? " on" : "");
     card.dataset.t = k;
     card.innerHTML =
-      `<div class="thead"><span>${d.name||k}</span><small>${d.hint||""}</small><span class="tick">✓</span></div>` +
+      `<div class="thead"><span>${d.name||k}</span>${isCust ? '<span class="csbadge">Custom</span>' : ''}<small>${d.hint||""}</small><span class="tick">✓</span></div>` +
       `<div class="tprev"></div>` +
       (k === S.template ? `<div class="tbody">
          <div class="row"><label>Primary</label>
@@ -559,7 +788,7 @@ $("#gallery").addEventListener("click", e => {
     activePresetId = null;
     S.template = card.dataset.t;
     applyTemplateDefaults(S.template);
-    push(); savePresetQuiet(); buildGallery(); renderUserPresets();
+    push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles();
     const el = $(`.tcard[data-t="${S.template}"]`); if (el) el.scrollIntoView({block:"nearest"});
   }
 });
@@ -571,6 +800,7 @@ $("#gallery").addEventListener("input", e => {
   const c = $(`.tcard[data-t="${S.template}"] .tprev`);
   if (c) { c.innerHTML = ""; c.appendChild(cardPreview(S.template)); }
   renderUserPresets();
+  renderCustomStyles();
 });
 
 /* ================= transitions ================= */
@@ -630,10 +860,10 @@ function applyTemplateDefaults(t){
 function bindControls(){
   const map = { size:"fontSizePct", outline:"outline", posy:"posYPct", maxchars:"maxCharsPerLine", letterspacing:"letterSpacing", linespacing:"lineSpacing" };
   Object.keys(map).forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[map[id]] = +$("#"+id).value; syncVals(); push(); savePresetQuiet(); }));
-  ["color","accent"].forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[id]=$("#"+id).value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); }));
-  $("#font").addEventListener("change", ()=>{ S.style.font=$("#font").value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); });
+  ["color","accent"].forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[id]=$("#"+id).value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); }));
+  $("#font").addEventListener("change", ()=>{ S.style.font=$("#font").value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); });
   $("#caps").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
-    S.style.uppercase = b.dataset.v==="true"; segOn("#caps", b); push(); savePresetQuiet(); buildGallery(); renderUserPresets(); });
+    S.style.uppercase = b.dataset.v==="true"; segOn("#caps", b); push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); });
   $("#grp").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
     S.oneWord = S.style.oneWord = b.dataset.v==="word"; segOn("#grp", b); push(); savePresetQuiet(); });
   $("#pos").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
@@ -954,6 +1184,474 @@ function restorePreset(){
   }catch(e){ return false; }
 }
 
+/* ================= custom text styles ================= */
+const CS_KEY = "capstudio.custom_text_styles";
+let editingStyleId = null;
+
+function getCustomStyles(){
+  try {
+    const raw = localStorage.getItem(CS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e) { return []; }
+}
+
+function saveCustomStylesList(list){
+  try { localStorage.setItem(CS_KEY, JSON.stringify(list)); }
+  catch(e){}
+}
+
+function initCustomStyles(){
+  const styles = getCustomStyles();
+  styles.forEach(s => {
+    if (window.CS && window.CS.registerTemplate) {
+      window.CS.registerTemplate(s.id, s);
+    }
+  });
+}
+
+function renderCustomStyles(){
+  const listEl = $("#customStylesList");
+  const badge = $("#customStylesBadge");
+  if (!listEl) return;
+  const styles = getCustomStyles();
+  if (badge) badge.textContent = styles.length;
+
+  if (styles.length === 0) {
+    listEl.innerHTML = `
+      <div class="presets-empty">
+        No custom text styles yet.<br>
+        Click <b>+ Create Style</b> to design stroke, shadow, glow, or gradient styles!
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = "";
+  styles.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "cscard" + (s.id === S.template ? " on" : "");
+    card.dataset.id = s.id;
+
+    card.innerHTML = `
+      <div class="cshead">
+        <div class="csinfo">
+          <span class="csname" title="${s.name}">${s.name}</span>
+          <span class="csbadge">Custom</span>
+          <small>· ${s.font}</small>
+        </div>
+        <div class="csactions">
+          <button class="csbtn edit" title="Edit style" data-edit="${s.id}">✎ Edit</button>
+          <button class="csbtn del" title="Delete style" data-del="${s.id}">✕</button>
+        </div>
+      </div>
+      <div class="csprev"></div>
+    `;
+    card.querySelector(".csprev").appendChild(cardPreview(s.id));
+
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".csactions")) return;
+      applyCustomStyle(s.id);
+    });
+
+    const editBtn = card.querySelector(".csbtn.edit");
+    if (editBtn) {
+      editBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openStyleBuilder(s.id);
+      });
+    }
+
+    const delBtn = card.querySelector(".csbtn.del");
+    if (delBtn) {
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteCustomStyle(s.id, e);
+      });
+    }
+
+    listEl.appendChild(card);
+  });
+}
+
+function applyCustomStyle(id){
+  const styles = getCustomStyles();
+  const s = styles.find(x => x.id === id);
+  if (!s) return;
+  activePresetId = null;
+  S.template = s.id;
+  applyTemplateDefaults(s.id);
+  push();
+  savePresetQuiet();
+  buildGallery();
+  renderCustomStyles();
+  renderUserPresets();
+}
+
+function deleteCustomStyle(id, e){
+  if (e) e.stopPropagation();
+  const styles = getCustomStyles();
+  const s = styles.find(x => x.id === id);
+  const name = s ? s.name : "this style";
+  if (!confirm(`Delete custom style "${name}"?`)) return;
+
+  const next = styles.filter(x => x.id !== id);
+  saveCustomStylesList(next);
+
+  if (window.CS && window.CS.unregisterTemplate) {
+    window.CS.unregisterTemplate(id);
+  }
+
+  if (S.template === id) {
+    S.template = "clean";
+    applyTemplateDefaults("clean");
+  }
+
+  push();
+  savePresetQuiet();
+  buildGallery();
+  renderCustomStyles();
+}
+
+function showEffectSub(eff){
+  ["subStroke", "subOutline", "subShadow", "subGlow", "subGradient", "subLineBg"].forEach(id => {
+    const el = $("#" + id);
+    if (el) el.hidden = true;
+  });
+  if (eff === "stroke") $("#subStroke").hidden = false;
+  else if (eff === "outline") $("#subOutline").hidden = false;
+  else if (eff === "shadow") $("#subShadow").hidden = false;
+  else if (eff === "glow") $("#subGlow").hidden = false;
+  else if (eff === "gradient") $("#subGradient").hidden = false;
+  else if (eff === "linebg") $("#subLineBg").hidden = false;
+}
+
+function getBuilderDescriptor(){
+  const name = ($("#builderName").value || "").trim() || "Custom Style";
+  const hint = ($("#builderHint").value || "").trim() || "custom";
+  const font = $("#builderFont").value || "Montserrat";
+  const color = $("#builderColor").value;
+  const accent = $("#builderAccent").value;
+  const caps = $("#builderCaps .on")?.dataset.v === "true";
+  const ls = parseFloat($("#builderLs").value) || 0;
+  const lh = parseFloat($("#builderLh").value) || 1.15;
+  const baseEffect = $("#builderBaseEffect .on")?.dataset.v || "clean";
+
+  const def = {
+    name, hint, font, color, accent,
+    size: 4.8, outline: 0, caps, ls, lh,
+    isCustomStyle: true,
+  };
+
+  if (baseEffect === "stroke") {
+    def.stroke = parseFloat($("#builderStrokeW").value) || 0.05;
+    def.strokeColor = $("#builderStrokeC").value;
+  } else if (baseEffect === "outline") {
+    def.outline = parseInt($("#builderOutlineW").value, 10) || 4;
+  } else if (baseEffect === "shadow") {
+    def.drop = parseFloat($("#builderShadowD").value) || 0.07;
+    def.dropColor = $("#builderShadowC").value;
+  } else if (baseEffect === "glow") {
+    def.glow = parseFloat($("#builderGlowR").value) || 0.40;
+    def.pulse = $("#builderGlowPulse .on")?.dataset.v === "true";
+  } else if (baseEffect === "gradient") {
+    const angle = parseInt($("#builderGradAngle .on")?.dataset.v || "180", 10);
+    const endCol = $("#builderGradEnd").value;
+    def.grad = [angle, color, endCol];
+  } else if (baseEffect === "linebg") {
+    const bgCol = $("#builderLineBgC").value;
+    const rad = parseFloat($("#builderLineRadius .on")?.dataset.v || "0.15");
+    def.lineBg = { color: bgCol, radius: rad, pad: "0.22em 0.35em" };
+  }
+
+  const actLook = $("#builderActLook .on")?.dataset.v || "color";
+  const actScale = parseFloat($("#builderActScale .on")?.dataset.v || "1.12");
+  const act = { scale: actScale };
+
+  if (actLook === "color") {
+    act.color = "#ACCENT";
+  } else if (actLook === "box") {
+    act.bg = "#ACCENT";
+    act.color = (window.CS && window.CS.isLightColor) ? (window.CS.isLightColor(accent) ? "#0C0C0C" : "#FFFFFF") : "#0C0C0C";
+    act.radius = 0.18;
+  } else if (actLook === "grad") {
+    const light = (window.CS && window.CS.lightenHex) ? window.CS.lightenHex(accent, 20) : accent;
+    act.grad = [180, accent, light, accent];
+  } else if (actLook === "underline") {
+    act.underline = true;
+    act.color = "#ACCENT";
+  }
+  def.act = act;
+
+  const enter = $("#builderEnter .on")?.dataset.v || "pop";
+  if (enter !== "none") def.enter = enter;
+
+  return def;
+}
+
+function updateBuilderLivePreview(){
+  const area = $("#builderPreviewArea");
+  if (!area) return;
+  area.innerHTML = "";
+  const def = getBuilderDescriptor();
+  const st = {
+    color: def.color,
+    accent: def.accent,
+    outline: def.outline ?? 4,
+    uppercase: !!def.caps,
+    font: def.font,
+    letterSpacing: def.ls ?? 0,
+    lineSpacing: def.lh ?? 1.15,
+    wordPop: 1.0,
+    wordBounce: "pop",
+    wordFade: true,
+  };
+  const ff = (window.CS && window.CS.fontFamily) ? window.CS.fontFamily(st.font) : st.font;
+  const ffAct = def.act && def.act.font && window.CS ? window.CS.fontFamily(def.act.font) : ff;
+
+  const wrap = document.createElement("div");
+  wrap.className = "pl";
+  if (window.CS && window.CS.lineCss) {
+    Object.assign(wrap.style, window.CS.lineCss(def, st));
+  }
+  wrap.style.fontSize = "22px";
+
+  const words = ["Never", "GIVE", "UP"];
+  words.forEach((txt, i) => {
+    const active = i === 1;
+    const sp = document.createElement("span");
+    if (window.CS && window.CS.wordCss) {
+      const css = window.CS.wordCss(def, st, { active, passed: i === 0, line: i, ff, ffAct });
+      Object.assign(sp.style, css);
+    }
+    if (active && def.act && def.act.scale && def.act.scale < 1.6) {
+      sp.style.transform = `scale(${def.act.scale})`;
+    }
+    sp.textContent = txt;
+    wrap.appendChild(sp);
+  });
+  area.appendChild(wrap);
+}
+
+function openStyleBuilder(existingId = null){
+  editingStyleId = existingId;
+  const modal = $("#styleModalBackdrop");
+  if (!modal) return;
+
+  const fontSel = $("#builderFont");
+  if (fontSel && fontSel.options.length === 0) {
+    const fonts = (window.CS && window.CS.FONTS) || ["Montserrat", "Poppins", "Inter", "Anton", "Bebas Neue", "Archivo Black", "Luckiest Guy"];
+    fontSel.innerHTML = fonts.map(f => `<option value="${f}">${f}</option>`).join("");
+  }
+
+  if (existingId) {
+    const styles = getCustomStyles();
+    const s = styles.find(x => x.id === existingId);
+    if (s) {
+      $("#styleModalHeading").textContent = "Edit Text Style";
+      $("#builderName").value = s.name || "";
+      $("#builderHint").value = s.hint || "";
+      if (fontSel) fontSel.value = s.font || "Montserrat";
+      $("#builderColor").value = s.color || "#FFFFFF";
+      $("#builderColorHex").textContent = (s.color || "#FFFFFF").toUpperCase();
+      $("#builderAccent").value = s.accent || "#22D3EE";
+      $("#builderAccentHex").textContent = (s.accent || "#22D3EE").toUpperCase();
+      $("#builderLs").value = s.ls ?? 0;
+      $("#builderLsV").textContent = (s.ls ?? 0).toFixed(2) + "em";
+      $("#builderLh").value = s.lh ?? 1.15;
+      $("#builderLhV").textContent = (s.lh ?? 1.15).toFixed(2) + "×";
+      segOn("#builderCaps", $(`#builderCaps [data-v="${!!s.caps}"]`));
+
+      let baseEff = "clean";
+      if (s.stroke) {
+        baseEff = "stroke";
+        $("#builderStrokeW").value = s.stroke;
+        $("#builderStrokeWV").textContent = s.stroke.toFixed(3) + "em";
+        $("#builderStrokeC").value = s.strokeColor || "#000000";
+        $("#builderStrokeCHex").textContent = (s.strokeColor || "#000000").toUpperCase();
+      } else if (s.outline && s.outline > 0) {
+        baseEff = "outline";
+        $("#builderOutlineW").value = s.outline;
+        $("#builderOutlineWV").textContent = s.outline;
+      } else if (s.drop) {
+        baseEff = "shadow";
+        $("#builderShadowD").value = s.drop;
+        $("#builderShadowDV").textContent = s.drop.toFixed(2) + "em";
+        $("#builderShadowC").value = s.dropColor || "#000000";
+        $("#builderShadowCHex").textContent = (s.dropColor || "#000000").toUpperCase();
+      } else if (s.glow) {
+        baseEff = "glow";
+        $("#builderGlowR").value = s.glow;
+        $("#builderGlowRV").textContent = s.glow.toFixed(2) + "em";
+        segOn("#builderGlowPulse", $(`#builderGlowPulse [data-v="${!!s.pulse}"]`));
+      } else if (s.grad) {
+        baseEff = "gradient";
+        const angle = s.grad[0] || 180;
+        segOn("#builderGradAngle", $(`#builderGradAngle [data-v="${angle}"]`));
+        const endC = s.grad[2] || s.grad[1] || "#FF5C39";
+        $("#builderGradEnd").value = endC;
+        $("#builderGradEndHex").textContent = endC.toUpperCase();
+      } else if (s.lineBg) {
+        baseEff = "linebg";
+        $("#builderLineBgC").value = s.lineBg.color || "#111827";
+        $("#builderLineBgCHex").textContent = (s.lineBg.color || "#111827").toUpperCase();
+        segOn("#builderLineRadius", $(`#builderLineRadius [data-v="${s.lineBg.radius || 0.15}"]`));
+      }
+      segOn("#builderBaseEffect", $(`#builderBaseEffect [data-v="${baseEff}"]`));
+      showEffectSub(baseEff);
+
+      let actLook = "color";
+      if (s.act?.bg) actLook = "box";
+      else if (s.act?.grad) actLook = "grad";
+      else if (s.act?.underline) actLook = "underline";
+      segOn("#builderActLook", $(`#builderActLook [data-v="${actLook}"]`));
+
+      const actScale = (s.act?.scale != null) ? String(s.act.scale) : "1.12";
+      segOn("#builderActScale", $(`#builderActScale [data-v="${actScale}"]`) || $(`#builderActScale [data-v="1.12"]`));
+
+      const enter = s.enter || "none";
+      segOn("#builderEnter", $(`#builderEnter [data-v="${enter}"]`));
+    }
+  } else {
+    $("#styleModalHeading").textContent = "Create New Text Style";
+    $("#builderName").value = "Neon Wave";
+    $("#builderHint").value = "cyan punch";
+    if (fontSel) fontSel.value = "Montserrat";
+    $("#builderColor").value = "#FFFFFF";
+    $("#builderColorHex").textContent = "#FFFFFF";
+    $("#builderAccent").value = "#22D3EE";
+    $("#builderAccentHex").textContent = "#22D3EE";
+    $("#builderLs").value = 0.00;
+    $("#builderLsV").textContent = "0.00em";
+    $("#builderLh").value = 1.15;
+    $("#builderLhV").textContent = "1.15×";
+    segOn("#builderCaps", $(`#builderCaps [data-v="true"]`));
+    segOn("#builderBaseEffect", $(`#builderBaseEffect [data-v="glow"]`));
+    showEffectSub("glow");
+    $("#builderGlowR").value = 0.40;
+    $("#builderGlowRV").textContent = "0.40em";
+    segOn("#builderGlowPulse", $(`#builderGlowPulse [data-v="true"]`));
+    segOn("#builderActLook", $(`#builderActLook [data-v="color"]`));
+    segOn("#builderActScale", $(`#builderActScale [data-v="1.12"]`));
+    segOn("#builderEnter", $(`#builderEnter [data-v="pop"]`));
+  }
+
+  modal.hidden = false;
+  updateBuilderLivePreview();
+}
+
+function closeStyleBuilder(){
+  const modal = $("#styleModalBackdrop");
+  if (modal) modal.hidden = true;
+  editingStyleId = null;
+}
+
+function saveBuilderStyle(){
+  const name = ($("#builderName").value || "").trim();
+  if (!name) {
+    alert("Please enter a style name.");
+    $("#builderName").focus();
+    return;
+  }
+  const def = getBuilderDescriptor();
+  def.id = editingStyleId || ("custom_" + Date.now());
+
+  const styles = getCustomStyles();
+  const idx = styles.findIndex(x => x.id === def.id);
+  if (idx !== -1) {
+    styles[idx] = def;
+  } else {
+    styles.unshift(def);
+  }
+  saveCustomStylesList(styles);
+
+  if (window.CS && window.CS.registerTemplate) {
+    window.CS.registerTemplate(def.id, def);
+  }
+
+  activePresetId = null;
+  S.template = def.id;
+  applyTemplateDefaults(def.id);
+  push();
+  savePresetQuiet();
+  buildGallery();
+  renderCustomStyles();
+  closeStyleBuilder();
+}
+
+function bindCustomStyleBuilder(){
+  const openBtn = $("#btnOpenStyleCreator");
+  if (openBtn) openBtn.addEventListener("click", () => openStyleBuilder(null));
+  const closeBtn = $("#btnCloseStyleModal");
+  if (closeBtn) closeBtn.addEventListener("click", closeStyleBuilder);
+  const cancelBtn = $("#btnCancelStyleModal");
+  if (cancelBtn) cancelBtn.addEventListener("click", closeStyleBuilder);
+  const saveBtn = $("#btnSaveCustomStyle");
+  if (saveBtn) saveBtn.addEventListener("click", saveBuilderStyle);
+
+  const backdrop = $("#styleModalBackdrop");
+  if (backdrop) {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target.id === "styleModalBackdrop") closeStyleBuilder();
+    });
+  }
+
+  ["builderName", "builderHint", "builderFont"].forEach(id => {
+    const el = $("#" + id);
+    if (el) el.addEventListener("input", updateBuilderLivePreview);
+  });
+
+  [
+    { id: "builderColor", hex: "builderColorHex" },
+    { id: "builderAccent", hex: "builderAccentHex" },
+    { id: "builderStrokeC", hex: "builderStrokeCHex" },
+    { id: "builderShadowC", hex: "builderShadowCHex" },
+    { id: "builderGradEnd", hex: "builderGradEndHex" },
+    { id: "builderLineBgC", hex: "builderLineBgCHex" },
+  ].forEach(({ id, hex }) => {
+    const el = $("#" + id);
+    if (el) el.addEventListener("input", () => {
+      const h = $("#" + hex);
+      if (h) h.textContent = el.value.toUpperCase();
+      updateBuilderLivePreview();
+    });
+  });
+
+  [
+    { id: "builderLs", v: "builderLsV", fmt: x => (+x).toFixed(2) + "em" },
+    { id: "builderLh", v: "builderLhV", fmt: x => (+x).toFixed(2) + "×" },
+    { id: "builderStrokeW", v: "builderStrokeWV", fmt: x => (+x).toFixed(3) + "em" },
+    { id: "builderOutlineW", v: "builderOutlineWV", fmt: x => x },
+    { id: "builderShadowD", v: "builderShadowDV", fmt: x => (+x).toFixed(2) + "em" },
+    { id: "builderGlowR", v: "builderGlowRV", fmt: x => (+x).toFixed(2) + "em" },
+  ].forEach(({ id, v, fmt }) => {
+    const el = $("#" + id);
+    if (el) el.addEventListener("input", () => {
+      const valEl = $("#" + v);
+      if (valEl) valEl.textContent = fmt(el.value);
+      updateBuilderLivePreview();
+    });
+  });
+
+  ["builderCaps", "builderGlowPulse", "builderGradAngle", "builderLineRadius", "builderActLook", "builderActScale", "builderEnter"].forEach(segId => {
+    const el = $("#" + segId);
+    if (el) el.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      segOn("#" + segId, b);
+      updateBuilderLivePreview();
+    });
+  });
+
+  const baseEffEl = $("#builderBaseEffect");
+  if (baseEffEl) {
+    baseEffEl.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      segOn("#builderBaseEffect", b);
+      showEffectSub(b.dataset.v);
+      updateBuilderLivePreview();
+    });
+  }
+}
+
 // ---- export ----
 async function doExport(){
   $("#export").disabled = true; $("#export").textContent = "Rendering…";
@@ -977,6 +1675,10 @@ async function doExport(){
   fd.append("job", JOB);
   fd.append("words", JSON.stringify(WORDS.map(w=>({text:w.text,start:w.start,end:w.end}))));
   fd.append("template", S.template);
+  const curTpl = TPL()[S.template];
+  if (curTpl && curTpl.isCustomStyle) {
+    fd.append("customtemplate", JSON.stringify(curTpl));
+  }
   fd.append("font", S.style.font);
   fd.append("size", S.style.fontSizePct);
   fd.append("color", S.style.color);

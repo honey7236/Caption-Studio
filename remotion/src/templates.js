@@ -138,7 +138,7 @@ export const TEMPLATE_DEFAULTS = Object.fromEntries(
  * transform — so it can never sit on top of its neighbours, and because the
  * size is fixed for the whole line the geometry never changes: no reflow, no jump.
  */
-export const isSplash = (def) => ((def.act && def.act.scale) || 1) >= 1.6;
+export const isSplash = (def) => ((def?.act?.scale) || 1) >= 1.6;
 
 /** which word in a line carries the emphasis: the longest real word */
 export function emphasisIndex(line) {
@@ -196,7 +196,7 @@ function hslToHex(h, s, l) {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
 
-function lightenHex(hex, amount) {
+export function lightenHex(hex, amount) {
   try {
     const [h, s, l] = hexToHsl(hex);
     return hslToHex(h, s, l + amount);
@@ -205,7 +205,7 @@ function lightenHex(hex, amount) {
   }
 }
 
-function darkenHex(hex, amount) {
+export function darkenHex(hex, amount) {
   try {
     const [h, s, l] = hexToHsl(hex);
     return hslToHex(h, s, l - amount);
@@ -214,7 +214,7 @@ function darkenHex(hex, amount) {
   }
 }
 
-function isLightColor(hex) {
+export function isLightColor(hex) {
   if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return false;
   let c = hex.replace("#", "");
   if (c.length === 3) c = c.split("").map(x => x + x).join("");
