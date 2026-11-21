@@ -29,7 +29,7 @@ export const DEFAULT_PROPS = {
   style: {
     font: "Montserrat", fontSizePct: 5.0, color: "#FFFFFF", accent: "#FFFFFF",
     outline: 5, posYPct: 46, uppercase: false, oneWord: false, maxCharsPerLine: 22,
-    wordPop: 1.0, wordBounce: "pop",
+    wordPop: 1.0, wordBounce: "pop", wordFade: true,
   },
 };
 
@@ -68,6 +68,7 @@ function Word({ w, i, activeIdx, emphIdx, splash, lineStart, def, st, ff, ffAct,
   // Customizable Word Pop / Bounce controls
   const popMult = st.wordPop != null ? Number(st.wordPop) : 1.0;
   const bounceStyle = st.wordBounce || (popMult === 0 ? "none" : "pop");
+  const popFade = st.wordFade !== false;
 
   // ---- entrance ----
   // Only animate per word where it's deliberate: the bouncy templates, or when
@@ -79,12 +80,15 @@ function Word({ w, i, activeIdx, emphIdx, splash, lineStart, def, st, ff, ffAct,
   let anim = {};
   if (trans.scope === "word" && trans.kind !== "none") {
     anim = transStyle(trans.kind, trans.dir, t);
+    if (!popFade && anim.opacity != null) anim.opacity = 1;
   } else if (def.enter === "pop") {
     const psc = 0.12 * (bounceStyle === "none" ? 0 : popMult);
     const py = 0.16 * (bounceStyle === "none" ? 0 : popMult);
-    anim = { opacity: t, transform: `translateY(${(1 - t) * py}em) scale(${(1 - psc) + psc * t})` };
+    const op = popFade ? t : 1;
+    anim = { opacity: op, transform: `translateY(${(1 - t) * py}em) scale(${(1 - psc) + psc * t})` };
   } else if (def.enter === "drop") {
-    anim = { opacity: t, transform: `translateY(${(t - 1) * 0.34}em)` };
+    const op = popFade ? t : 1;
+    anim = { opacity: op, transform: `translateY(${(t - 1) * 0.34}em)` };
   }
 
   const a = def.act || {};
@@ -94,7 +98,7 @@ function Word({ w, i, activeIdx, emphIdx, splash, lineStart, def, st, ff, ffAct,
   if (splash && on) {
     // the big word is already at its final SIZE (layout is fixed); it just
     // brightens and gives a small kick the moment it is actually spoken
-    const lit = active || passed ? 1 : 0.62;
+    const lit = (!popFade || active || passed) ? 1 : 0.62;
     anim.opacity = (anim.opacity ?? 1) * lit;
     const splashKick = bounceStyle === "none" ? 0 : 0.05 * popMult;
     if (active && splashKick > 0) {

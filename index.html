@@ -250,6 +250,12 @@
           </div>
         </div>
         <div class="row"><label>Pop Scale</label><input type="range" id="popIntensity" min="0" max="2.5" step="0.1" value="1.0"><span class="val" id="popIntensityV">1.0×</span></div>
+        <div class="row"><label>Pop Fade</label>
+          <div class="seg" id="popFade">
+            <button data-v="true" class="on">On</button>
+            <button data-v="false">Off</button>
+          </div>
+        </div>
       </div>
 
       <div class="sec">
@@ -337,7 +343,7 @@
   </aside>
 </main>
 
-<script src="/static/player.js?v=2.4"></script>
+<script src="/static/player.js?v=2.6"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -441,7 +447,7 @@ const S = {
   transition: { kind:"fade", scope:"line", dir:"out" },
   style: { font:"Inter", fontSizePct:3.0, color:"#ffffff", accent:"#c8ff00",
            outline:2, posYPct:46, uppercase:false, oneWord:false, maxCharsPerLine:26,
-           wordPop:1.0, wordBounce:"pop" },
+           wordPop:1.0, wordBounce:"pop", wordFade:true },
 };
 
 function openEditor(){
@@ -487,6 +493,7 @@ function cardPreview(key, customStyle = null){
     font: activeStyle?.font || def.font,
     wordPop: activeStyle?.wordPop != null ? activeStyle.wordPop : 1.0,
     wordBounce: activeStyle?.wordBounce || "pop",
+    wordFade: activeStyle?.wordFade !== false,
   };
   const ff    = CS.fontFamily(st.font);
   const ffAct = def.act && def.act.font ? CS.fontFamily(def.act.font) : ff;
@@ -637,6 +644,12 @@ function bindControls(){
     else if (!S.style.wordPop || S.style.wordPop === 0) S.style.wordPop = 1.0;
     syncVals(); push(); savePresetQuiet();
   });
+  $("#popFade").addEventListener("click", e=>{
+    const b = e.target.closest("button"); if (!b) return;
+    S.style.wordFade = b.dataset.v === "true";
+    segOn("#popFade", b);
+    syncVals(); push(); savePresetQuiet();
+  });
   $("#bulkBtn").addEventListener("click", ()=>{
     const w = $("#bulkWrap");
     w.hidden = !w.hidden;
@@ -674,6 +687,8 @@ function syncVals(){
   $("#popIntensity").value = wp;
   $("#popIntensityV").textContent = wp === 0 ? "Off" : wp.toFixed(1) + "×";
   [...$("#popStyle").children].forEach(x=>x.classList.toggle("on", x.dataset.v === wb));
+  const wf = S.style.wordFade !== false;
+  [...$("#popFade").children].forEach(x=>x.classList.toggle("on", (x.dataset.v === "true") === wf));
 }
 
 function push(){ CS.update({ words: WORDS, template: S.template, style: { ...S.style }, transition: { ...S.transition } }); }
@@ -956,6 +971,7 @@ async function doExport(){
   fd.append("uppercase", String(S.style.uppercase));
   fd.append("wordpop", S.style.wordPop != null ? String(S.style.wordPop) : "1.0");
   fd.append("wordbounce", S.style.wordBounce || "pop");
+  fd.append("wordfade", String(S.style.wordFade !== false));
   fd.append("oneword", String(S.oneWord));
   fd.append("maxchars", S.style.maxCharsPerLine);
   fd.append("outheight", $("#outh .on")?.dataset.v || "1080");
