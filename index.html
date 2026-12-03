@@ -425,7 +425,9 @@
         <div class="row"><label>Shadow</label><input type="range" id="shadowSize" min="0" max="0.18" step="0.01" value="0"><span class="val" id="shadowSizeV">0.00</span>
           <input type="color" id="shadowColor" value="#000000" title="Shadow Color">
         </div>
-        <div class="row"><label>Glow</label><input type="range" id="glowSize" min="0" max="0.80" step="0.05" value="0"><span class="val" id="glowSizeV">0.00</span></div>
+        <div class="row"><label>Glow</label><input type="range" id="glowSize" min="0" max="0.80" step="0.05" value="0"><span class="val" id="glowSizeV">0.00</span>
+          <input type="color" id="glowColor" value="#ffffff" title="Glow Color">
+        </div>
       </div>
 
       <div class="sec">
@@ -981,6 +983,18 @@ function cardPreview(key, customStyle = null){
     wordPop: activeStyle?.wordPop != null ? activeStyle.wordPop : 1.0,
     wordBounce: activeStyle?.wordBounce || "pop",
     wordFade: activeStyle?.wordFade !== false,
+    fontWeight: activeStyle?.fontWeight ?? null,
+    fontItalic: !!activeStyle?.fontItalic,
+    outlineColor: activeStyle?.outlineColor || "#000000",
+    shadowSize: activeStyle?.shadowSize || 0,
+    shadowColor: activeStyle?.shadowColor || "#000000",
+    glowSize: activeStyle?.glowSize || 0,
+    glowColor: activeStyle?.glowColor || "#ffffff",
+    textOpacity: activeStyle?.textOpacity != null ? activeStyle.textOpacity : 1.0,
+    actGlow: activeStyle?.actGlow || 0,
+    actPulse: !!activeStyle?.actPulse,
+    actBg: !!activeStyle?.actBg,
+    actUnderline: !!activeStyle?.actUnderline,
   };
   const ff    = CS.fontFamily(st.font);
   const ffAct = def.act && def.act.font ? CS.fontFamily(def.act.font) : ff;
@@ -1127,13 +1141,25 @@ function applyTemplateDefaults(t){
   else S.style.letterSpacing = 0;
   if (d.lh != null) S.style.lineSpacing = d.lh;
   else S.style.lineSpacing = 1.15;
+  S.style.fontWeight = null;
+  S.style.fontItalic = false;
+  S.style.outlineColor = "#000000";
+  S.style.shadowSize = 0;
+  S.style.shadowColor = "#000000";
+  S.style.glowSize = 0;
+  S.style.glowColor = "#ffffff";
+  S.style.textOpacity = 1.0;
+  S.style.actGlow = 0;
+  S.style.actPulse = false;
+  S.style.actBg = false;
+  S.style.actUnderline = false;
   syncVals();
 }
 
 function bindControls(){
   const map = { size:"fontSizePct", outline:"outline", posy:"posYPct", maxchars:"maxCharsPerLine", letterspacing:"letterSpacing", linespacing:"lineSpacing", shadowSize:"shadowSize", glowSize:"glowSize", textOpacity:"textOpacity", actGlow:"actGlow" };
   Object.keys(map).forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[map[id]] = +$("#"+id).value; syncVals(); push(); savePresetQuiet(); }));
-  ["color","accent","outlineColor","shadowColor"].forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[id]=$("#"+id).value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); }));
+  ["color","accent","outlineColor","shadowColor","glowColor"].forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[id]=$("#"+id).value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); }));
   $("#fontWeight").addEventListener("change", ()=>{ S.style.fontWeight = $("#fontWeight").value ? +$("#fontWeight").value : null; push(); savePresetQuiet(); });
   ["fontItalic","actPulse","actBg","actUnderline"].forEach(id => $("#"+id).addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return;
@@ -1355,6 +1381,7 @@ function syncVals(){
   const sh = S.style.shadowSize || 0; $("#shadowSize").value = sh; $("#shadowSizeV").textContent = sh.toFixed(2);
   $("#shadowColor").value = S.style.shadowColor || "#000000";
   const gl = S.style.glowSize || 0; $("#glowSize").value = gl; $("#glowSizeV").textContent = gl.toFixed(2);
+  $("#glowColor").value = S.style.glowColor || "#ffffff";
   const op = S.style.textOpacity != null ? S.style.textOpacity : 1.0; $("#textOpacity").value = op; $("#textOpacityV").textContent = Math.round(op * 100) + "%";
   const ag = S.style.actGlow || 0; $("#actGlow").value = ag; $("#actGlowV").textContent = ag.toFixed(2);
   ["fontItalic","actPulse","actBg","actUnderline"].forEach(id => {
@@ -1364,7 +1391,7 @@ function syncVals(){
 
 function push(){
   CS.update({
-    words: WORDS,
+    words: WORDS.map(w => ({ ...w })),
     template: S.template,
     style: { ...S.style },
     transition: { ...S.transition },
@@ -2231,6 +2258,7 @@ async function doExport(){
   fd.append("shadowsize", String(S.style.shadowSize || 0));
   fd.append("shadowcolor", S.style.shadowColor || "#000000");
   fd.append("glowsize", String(S.style.glowSize || 0));
+  fd.append("glowcolor", S.style.glowColor || "#ffffff");
   fd.append("textopacity", String(S.style.textOpacity != null ? S.style.textOpacity : 1.0));
   fd.append("actglow", String(S.style.actGlow || 0));
   fd.append("actpulse", String(!!S.style.actPulse));
