@@ -7,57 +7,83 @@
 <style>
   :root{
     color-scheme: dark;
-    --bg:#0c0e12; --panel:#14171d; --panel2:#1b1f27; --line:#282d37;
-    --ink:#eef0f5; --dim:#8b93a5; --accent:#ff5c39; --ok:#3ecf8e;
+    --bg:#08090d; --panel:#101218; --panel2:#171a23; --line:rgba(255,255,255,0.08);
+    --ink:#f3f4f8; --dim:#8a92a6; --accent:#ff5c39; --blue:#38bdf8; --ok:#22c55e;
   }
   *{ box-sizing:border-box; margin:0; padding:0; }
   html,body{ height:100%; }
-  body{ background:var(--bg); color:var(--ink); font:13.5px/1.5 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif; }
+  body{ background:var(--bg); color:var(--ink); font:13px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
   /* form controls don't inherit colour reliably — force it everywhere */
   button,input,select,textarea{ font:inherit; color:var(--ink); background-color:var(--bg); }
-  button{ cursor:pointer; }
-  select option{ background:#1b1f27; color:var(--ink); }
+  button{ cursor:pointer; transition:all .15s ease; }
+  select option{ background:#171a23; color:var(--ink); }
   input::placeholder,textarea::placeholder{ color:var(--dim); }
-  ::-webkit-scrollbar{ width:9px; height:9px; } ::-webkit-scrollbar-thumb{ background:#2c313c; border-radius:6px; }
+  ::-webkit-scrollbar{ width:7px; height:7px; } ::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.12); border-radius:6px; } ::-webkit-scrollbar-thumb:hover{ background:rgba(255,255,255,.22); }
 
-  header{ height:50px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; padding:0 16px; background:var(--panel); }
-  header .logo{ font-weight:800; } header .logo b{ color:var(--accent); }
-  header .tag{ color:var(--dim); font-size:11.5px; }
-  header .status{ margin-left:auto; font-size:11.5px; color:var(--dim); display:flex; align-items:center; gap:6px; }
-  header .dot{ width:7px; height:7px; border-radius:50%; background:var(--ok); }
+  header{ height:52px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; padding:0 18px; background:rgba(16,18,24,.92); backdrop-filter:blur(10px); }
+  header .logo{ font-weight:800; font-size:14.5px; letter-spacing:-.02em; display:flex; align-items:center; gap:8px; }
+  header .logo-mark{ width:24px; height:24px; border-radius:7px; background:linear-gradient(135deg,#ff5c39,#ff8a39); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:900; box-shadow:0 2px 10px rgba(255,92,57,.35); }
+  header .logo b{ color:var(--accent); }
+  header .tag{ color:var(--dim); font-size:11px; background:var(--panel2); border:1px solid var(--line); padding:2px 8px; border-radius:99px; }
+  header .hdr-actions{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+  header .status{ font-size:11.5px; color:var(--dim); display:flex; align-items:center; gap:6px; background:var(--panel2); border:1px solid var(--line); padding:4px 10px; border-radius:99px; }
+  header .dot{ width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+  .hdr-btn{ background:var(--panel2); border:1px solid var(--line); color:var(--ink); padding:6px 12px; border-radius:8px; font-size:12px; font-weight:600; }
+  .hdr-btn:hover{ border-color:rgba(255,255,255,.22); }
+  .hdr-btn.primary{ background:var(--accent); color:#1a0d08; border:0; font-weight:800; box-shadow:0 2px 12px rgba(255,92,57,.3); }
+  .hdr-btn.primary:hover{ opacity:.92; transform:translateY(-1px); }
 
-  main{ display:grid; grid-template-columns:1fr 400px; height:calc(100% - 50px); }
+  main{ display:grid; grid-template-columns:1fr 430px; height:calc(100% - 52px); }
   /* before a clip is loaded the sidebar is hidden, but the column it lives in
-     still took 400px — which pushed the upload box off-centre. */
+     still took 430px — which pushed the upload box off-centre. */
   main:has(aside[hidden]){ grid-template-columns:1fr; }
   @media(max-width:1080px){ main{ grid-template-columns:1fr; height:auto; } }
 
-  .stage{ display:flex; align-items:center; justify-content:center; padding:24px; overflow:auto; background:radial-gradient(60% 60% at 50% 40%, #12151b 0%, #0a0c10 100%); }
-  .upload{ width:100%; max-width:540px; display:flex; flex-direction:column; gap:14px; }
-  .drop{ border:1.5px dashed var(--line); border-radius:14px; padding:52px 24px; text-align:center; background:var(--panel); transition:.15s; }
-  .drop.hot,.drop:hover{ border-color:var(--accent); background:var(--panel2); }
-  .drop .big{ font-size:15.5px; font-weight:600; }
-  .drop .sub{ color:var(--dim); font-size:12.5px; margin-top:5px; }
+  .stage{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px; overflow:auto; background:radial-gradient(65% 55% at 50% 35%, #141824 0%, #08090d 100%); }
+  .upload{ width:100%; max-width:520px; display:flex; flex-direction:column; gap:14px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,.55); }
+  .drop{ border:1.5px dashed rgba(255,255,255,.16); border-radius:14px; padding:42px 24px; text-align:center; background:rgba(255,255,255,.02); transition:.18s; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .drop.hot,.drop:hover{ border-color:var(--accent); background:rgba(255,92,57,.06); transform:translateY(-1px); }
+  .drop .drop-ic{ width:44px; height:44px; border-radius:12px; background:rgba(255,92,57,.12); color:var(--accent); display:flex; align-items:center; justify-content:center; margin-bottom:4px; }
+  .drop .big{ font-size:15px; font-weight:700; letter-spacing:-.01em; }
+  .drop .sub{ color:var(--dim); font-size:12px; }
   .drop input{ display:none; }
-  label.fld{ font-size:11.5px; color:var(--dim); display:block; margin-bottom:6px; }
-  textarea{ width:100%; min-height:88px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:11px; resize:vertical; }
-  .btn{ background:var(--accent); color:#1a0d08; border:0; border-radius:10px; padding:12px; font-weight:800; width:100%; }
-  .btn:disabled{ opacity:.45; cursor:default; }
+  label.fld{ font-size:11px; font-weight:600; color:var(--dim); display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:.06em; }
+  textarea{ width:100%; min-height:84px; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:11px; resize:vertical; font-size:12.5px; }
+  textarea:focus{ outline:none; border-color:var(--accent); }
+  .btn{ background:linear-gradient(135deg,#ff5c39,#ff7b39); color:#1a0d08; border:0; border-radius:10px; padding:12px; font-weight:800; width:100%; font-size:13px; box-shadow:0 4px 16px rgba(255,92,57,.28); }
+  .btn:hover:not(:disabled){ opacity:.94; transform:translateY(-1px); }
+  .btn:disabled{ opacity:.45; cursor:default; transform:none; }
   .err{ color:#ff7a7a; font-size:11.5px; white-space:pre-wrap; max-height:130px; overflow:auto; }
 
-  #playerWrap{ width:min(48vh,430px); aspect-ratio:9/16; background:#000; border-radius:14px; overflow:hidden; box-shadow:0 20px 70px #000b, 0 0 0 1px #ffffff08; }
+  #playerWrap{ position:relative; width:min(52vh,440px); aspect-ratio:9/16; background:#000; border-radius:16px; overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.1); }
+  #playerWrap.transp{ background-color:#1a1d24; background-image:linear-gradient(45deg,#252a34 25%,transparent 25%),linear-gradient(-45deg,#252a34 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#252a34 75%),linear-gradient(-45deg,transparent 75%,#252a34 75%); background-size:20px 20px; background-position:0 0,0 10px,10px -10px,-10px 0; }
   #player{ width:100%; height:100%; }
+  .safezone-overlay{ position:absolute; inset:0; pointer-events:none; z-index:20; }
+  .safezone-overlay[hidden]{ display:none; }
+  .sz-top{ position:absolute; top:0; left:0; right:0; height:13%; background:rgba(255,60,60,.16); border-bottom:1.5px dashed rgba(255,100,100,.65); display:flex; align-items:flex-end; justify-content:center; padding-bottom:3px; font-size:9px; font-weight:700; color:rgba(255,180,180,.9); letter-spacing:.08em; text-transform:uppercase; }
+  .sz-right{ position:absolute; top:38%; right:0; bottom:18%; width:15%; background:rgba(255,60,60,.14); border-left:1.5px dashed rgba(255,100,100,.6); }
+  .sz-bot{ position:absolute; bottom:0; left:0; right:0; height:22%; background:rgba(255,60,60,.18); border-top:1.5px dashed rgba(255,100,100,.65); display:flex; align-items:flex-start; justify-content:center; padding-top:4px; font-size:9px; font-weight:700; color:rgba(255,180,180,.9); letter-spacing:.08em; text-transform:uppercase; }
+  .stage-bar{ display:flex; align-items:center; gap:5px; background:rgba(16,18,24,.9); border:1px solid var(--line); border-radius:99px; padding:4px 10px; font-size:11px; color:var(--dim); backdrop-filter:blur(8px); }
+  .stage-bar button{ background:transparent; border:0; color:var(--dim); padding:3px 9px; border-radius:99px; font-size:11px; font-weight:600; }
+  .stage-bar button.on{ background:var(--panel2); color:var(--ink); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); }
 
   aside{ border-left:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; min-height:0; }
   aside[hidden]{ display:none; }   /* display:flex above would otherwise beat the UA [hidden] rule */
   @media(max-width:1080px){ aside{ border-left:0; border-top:1px solid var(--line); height:78vh; } }
 
-  /* ---- tabs ---- */
-  .tabs{ display:flex; gap:4px; padding:9px 10px; border-bottom:1px solid var(--line); flex:0 0 auto; }
-  .tabs button{ flex:1; background:transparent; border:0; color:var(--dim); padding:8px 4px; border-radius:8px; font-size:12.5px; font-weight:600; }
-  .tabs button.on{ background:var(--panel2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
+  /* ---- studio tool dock tabs ---- */
+  .tabs{ display:flex; gap:3px; padding:8px 10px; border-bottom:1px solid var(--line); flex:0 0 auto; background:rgba(8,9,13,.45); }
+  .tabs button{ flex:1; background:transparent; border:1px solid transparent; color:var(--dim); padding:7px 4px; border-radius:9px; font-size:11px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .tabs button svg{ width:15px; height:15px; opacity:.75; }
+  .tabs button:hover{ color:var(--ink); background:rgba(255,255,255,.03); }
+  .tabs button.on{ background:var(--panel2); color:var(--ink); border-color:rgba(255,255,255,.1); box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  .tabs button.on svg{ opacity:1; color:var(--accent); }
   .pane{ flex:1 1 auto; overflow-y:auto; min-height:0; }
   .pane[hidden]{ display:none; }
+  .tcat-pills{ display:flex; gap:5px; overflow-x:auto; padding:6px 12px 2px; scrollbar-width:none; }
+  .tcat-pills::-webkit-scrollbar{ display:none; }
+  .tcat-pills button{ flex:0 0 auto; background:var(--bg); border:1px solid var(--line); color:var(--dim); border-radius:99px; padding:4px 10px; font-size:11px; font-weight:600; }
+  .tcat-pills button.on{ background:rgba(255,92,57,.14); border-color:var(--accent); color:var(--ink); }
 
   .sec{ padding:14px 15px; border-bottom:1px solid var(--line); }
   .sec h3{ font-size:10.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--dim); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap; }
@@ -108,6 +134,76 @@
   .phead .pdel{ background:none; border:0; color:var(--dim); cursor:pointer; font-size:13px; padding:2px 6px; border-radius:4px; line-height:1; }
   .phead .pdel:hover{ color:#ff7a7a; background:rgba(255,100,100,.15); }
   .pprev{ background:#0a0c10; padding:14px 10px; min-height:68px; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
+
+  /* ---- custom text styles ---- */
+  .custom-styles-section{ padding:12px 14px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .btn-create-style{ background:linear-gradient(135deg, #0ea5e9, #2563eb); color:#fff; border:0; border-radius:6px; padding:5px 11px; font-size:11px; font-weight:700; cursor:pointer; transition:.15s; display:inline-flex; align-items:center; gap:5px; box-shadow:0 2px 8px rgba(14,165,233,.25); }
+  .btn-create-style:hover{ opacity:.92; transform:translateY(-1px); box-shadow:0 3px 12px rgba(14,165,233,.4); }
+  .custom-styles-list{ display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; padding-right:2px; }
+  .cscard{ border:1px solid var(--line); border-radius:8px; background:var(--panel2); overflow:hidden; cursor:pointer; transition:.15s; }
+  .cscard:hover{ border-color:#0ea5e9; }
+  .cscard.on{ border-color:var(--ok); box-shadow:0 0 0 1px var(--ok); }
+  .cshead{ display:flex; align-items:center; justify-content:space-between; padding:7px 11px; font-size:11.5px; font-weight:700; background:rgba(0,0,0,.25); border-bottom:1px solid var(--line); }
+  .cshead .csinfo{ display:flex; align-items:baseline; gap:6px; min-width:0; overflow:hidden; }
+  .cshead .csname{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:130px; color:var(--ink); }
+  .cshead small{ color:var(--dim); font-weight:500; font-size:10px; }
+  .cshead .csbadge{ background:rgba(14,165,233,.18); color:#38bdf8; font-size:9.5px; padding:1px 5px; border-radius:4px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; border:1px solid rgba(14,165,233,.3); }
+  .cshead .csactions{ display:flex; align-items:center; gap:4px; }
+  .cshead .csbtn{ background:none; border:0; color:var(--dim); cursor:pointer; font-size:11.5px; padding:2px 5px; border-radius:4px; line-height:1; }
+  .cshead .csbtn:hover{ color:var(--ink); background:rgba(255,255,255,.08); }
+  .cshead .csbtn.del:hover{ color:#ff7a7a; background:rgba(255,100,100,.15); }
+  .csprev{ background:#0a0c10; padding:14px 10px; min-height:68px; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; }
+
+  /* ---- modal & builder ---- */
+  .modal-backdrop{ position:fixed; inset:0; background:rgba(0,0,0,.78); backdrop-filter:blur(6px); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal-backdrop[hidden]{ display:none !important; }
+  .style-modal{ width:580px; max-width:96vw; max-height:92vh; background:#12151c; border:1px solid rgba(255,255,255,.14); border-radius:14px; display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,.8); overflow:hidden; animation:modalPop .2s cubic-bezier(.16,1,.3,1); }
+  @keyframes modalPop{ from{ opacity:0; transform:scale(.95) translateY(10px); } to{ opacity:1; transform:scale(1) translateY(0); } }
+  .modal-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 18px 12px; border-bottom:1px solid var(--line); background:#151821; }
+  .modal-title span{ font-size:14px; font-weight:800; color:var(--ink); display:block; }
+  .modal-title small{ font-size:11px; color:var(--dim); }
+  .modal-close{ background:none; border:0; color:var(--dim); font-size:16px; cursor:pointer; padding:4px 8px; border-radius:6px; line-height:1; }
+  .modal-close:hover{ color:var(--ink); background:rgba(255,255,255,.08); }
+  .style-preview-box{ margin:14px 16px 0; background:#080a0e; border:1px solid var(--line); border-radius:10px; padding:22px 14px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; min-height:90px; }
+  .preview-tag{ position:absolute; top:7px; left:9px; font-size:9px; font-weight:800; color:var(--dim); letter-spacing:.1em; text-transform:uppercase; background:rgba(255,255,255,.06); padding:2px 6px; border-radius:4px; }
+  .preview-display{ width:100%; display:flex; align-items:center; justify-content:center; }
+  .preview-display .pl{ max-width:100%; }
+  .modal-body{ padding:14px 16px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; }
+  .builder-sec{ background:#171a23; border:1px solid var(--line); border-radius:9px; padding:12px 14px; display:flex; flex-direction:column; gap:9px; }
+  .builder-sec-title{ font-size:11px; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:.07em; margin-bottom:2px; }
+  .builder-sec .row{ margin:0; }
+  .builder-sec .row > label{ width:105px; font-size:12px; color:var(--ink); }
+  .builder-sec input[type=text]{ flex:1; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:12px; color:var(--ink); }
+  .builder-sec input[type=text]:focus{ border-color:#0ea5e9; outline:none; }
+  .seg-scroll{ display:flex; gap:5px; overflow-x:auto; padding-bottom:3px; }
+  .seg-scroll button{ flex:0 0 auto; background:var(--bg); border:1px solid var(--line); color:var(--dim); border-radius:6px; padding:6px 11px; font-size:11.5px; font-weight:600; cursor:pointer; }
+  .seg-scroll button.on{ background:#0ea5e9; color:#fff; border-color:#0ea5e9; }
+  .effect-sub{ display:flex; flex-direction:column; gap:9px; padding-top:6px; border-top:1px dashed var(--line); }
+  .modal-foot{ padding:12px 18px; border-top:1px solid var(--line); background:#151821; display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+  .btn-builder-cancel{ background:transparent; border:1px solid var(--line); color:var(--dim); border-radius:8px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer; }
+  .btn-builder-cancel:hover{ color:var(--ink); border-color:var(--dim); }
+  .btn-builder-save{ background:linear-gradient(135deg, #0ea5e9, #2563eb); border:0; color:#fff; border-radius:8px; padding:8px 18px; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 2px 10px rgba(14,165,233,.3); transition:.15s; }
+  .btn-builder-save:hover{ opacity:.93; box-shadow:0 4px 14px rgba(14,165,233,.45); }
+
+  /* ---- utility tools, word inspector, ranges, sub-exports ---- */
+  .mini-btn{ background:var(--bg); border:1px solid var(--line); color:var(--dim); border-radius:6px; padding:4px 8px; font-size:11px; font-weight:600; white-space:nowrap; }
+  .mini-btn:hover{ border-color:var(--accent); color:var(--ink); }
+  .find-box{ background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; margin-bottom:9px; display:flex; flex-direction:column; gap:6px; }
+  .find-box[hidden]{ display:none; }
+  .find-row{ display:flex; gap:5px; align-items:center; }
+  .find-row input{ flex:1; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font-size:11.5px; }
+  .word-insp{ background:#181c24; border:1px solid rgba(255,92,57,.35); border-radius:8px; padding:8px 10px; margin-bottom:9px; display:flex; flex-direction:column; gap:7px; }
+  .word-insp[hidden]{ display:none; }
+  .word-insp-head{ display:flex; align-items:center; justify-content:space-between; font-size:11px; font-weight:700; color:var(--ink); }
+  .words input.w-emph{ border-color:#38bdf8; }
+  .words input.w-col{ box-shadow:inset 0 -2px 0 var(--wcol, transparent); }
+  .ranges-list{ display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+  .range-row{ display:flex; align-items:center; gap:5px; background:var(--panel2); border:1px solid var(--line); border-radius:7px; padding:5px 7px; font-size:11px; }
+  .range-row input[type=number]{ width:52px; background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:3px 5px; font-size:11px; }
+  .range-row select{ flex:1; min-width:0; background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:3px 5px; font-size:11px; }
+  .sub-exports{ display:flex; gap:6px; margin-top:7px; }
+  .sub-exports button{ flex:1; background:var(--bg); border:1px solid var(--line); color:var(--dim); border-radius:8px; padding:6px; font-size:11px; font-weight:600; }
+  .sub-exports button:hover{ border-color:var(--ok); color:var(--ink); }
   .tsearch-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--dim); margin-bottom:6px; font-weight:600; }
 
   /* ---- template gallery ---- */
@@ -146,9 +242,13 @@
 </head>
 <body>
 <header>
-  <div class="logo">Caption <b>Studio</b></div>
-  <div class="tag">local · premium captions · Hinglish</div>
-  <div class="status"><span class="dot" id="dot"></span><span id="statusText">ready</span></div>
+  <div class="logo"><span class="logo-mark">C</span> Caption <b>Studio</b></div>
+  <div class="tag">local · offline · Hinglish</div>
+  <div class="hdr-actions">
+    <button class="hdr-btn" id="newClipBtn" type="button" hidden>← New Clip</button>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">ready</span></div>
+    <button class="hdr-btn primary" id="topExportBtn" type="button" hidden>Export</button>
+  </div>
 </header>
 
 <main>
@@ -156,8 +256,9 @@
     <div class="upload" id="upload">
       <label class="drop" id="drop">
         <input type="file" id="file" accept="video/*">
-        <div class="big">Drop a clip — or click to choose</div>
-        <div class="sub">MP4 / MOV · a reel, 15–60 seconds</div>
+        <div class="drop-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="big">Drop your video — or click to browse</div>
+        <div class="sub">MP4 / MOV / WebM · Reels, Shorts, or TikTok</div>
       </label>
       <div>
         <label class="fld">Language</label>
@@ -205,13 +306,73 @@
 
   <aside id="side" hidden>
     <div class="tabs" id="tabs">
-      <button data-p="text" class="on">Text</button>
-      <button data-p="tpl">Templates</button>
-      <button data-p="tr">Transitions</button>
+      <button data-p="words" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Captions</button>
+      <button data-p="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>Style</button>
+      <button data-p="tpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Templates</button>
+      <button data-p="tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Animate</button>
+      <button data-p="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
     </div>
 
-    <!-- ================= TEXT ================= -->
-    <div class="pane" id="pane-text">
+    <!-- ================= CAPTIONS / WORDS ================= -->
+    <div class="pane" id="pane-words">
+      <div class="sec">
+        <h3>Words
+          <span class="wtools">
+            <button id="findBtn" title="Find and replace text">find</button>
+            <button id="cleanPunctBtn" title="Strip punctuation from all words">no punct</button>
+            <button id="closeGapsBtn" title="Snap short pauses together">close gaps</button>
+            <button id="resync" title="Re-run alignment so the captions land back on the audio">↻ sync</button>
+            <button id="bulkBtn" title="Paste or edit the whole script at once">paste all</button>
+          </span>
+        </h3>
+        <div id="findWrap" class="find-box" hidden>
+          <div class="find-row">
+            <input id="findInput" placeholder="Find word/text…">
+            <input id="replaceInput" placeholder="Replace with…">
+          </div>
+          <div class="find-row">
+            <button class="mini-btn" id="replaceAllBtn" type="button" style="flex:1">Replace All</button>
+            <button class="mini-btn" id="shiftMinusBtn" type="button" title="Shift all timings -50ms">-50ms</button>
+            <button class="mini-btn" id="shiftPlusBtn" type="button" title="Shift all timings +50ms">+50ms</button>
+            <button class="mini-btn" id="findCloseBtn" type="button">✕</button>
+          </div>
+        </div>
+        <div id="wordInsp" class="word-insp" hidden>
+          <div class="word-insp-head">
+            <span>Word: <b id="inspWordLabel">""</b></span>
+            <button class="mini-btn" id="inspResetBtn" type="button">Reset word</button>
+          </div>
+          <div class="row" style="margin:0"><label>Emphasis</label>
+            <div class="seg" id="inspEmph">
+              <button data-v="" class="on" type="button">Auto</button>
+              <button data-v="none" type="button">None</button>
+              <button data-v="emphasize" type="button">Accent</button>
+              <button data-v="spotlight" type="button">Big</button>
+            </div>
+          </div>
+          <div class="row" style="margin:0">
+            <label>Color</label>
+            <input type="color" id="inspColor" value="#ffffff">
+            <button class="mini-btn" id="inspClearColor" type="button">Clear</button>
+            <button class="mini-btn" id="inspBreakBtn" type="button" style="margin-left:auto">New Line</button>
+          </div>
+        </div>
+        <div id="bulkWrap" hidden>
+          <textarea id="bulk" spellcheck="false" placeholder="Paste the corrected script here — one continuous line is fine."></textarea>
+          <div class="bulkRow">
+            <button id="bulkApply" class="btn" style="padding:8px">Replace all words</button>
+            <button id="bulkCancel">cancel</button>
+          </div>
+          <div class="hint">Timings are re-spread across the same stretch of video, weighted by word length. Word count can change.</div>
+        </div>
+        <div class="words" id="words"></div>
+        <div class="hint">Click any word to customize its emphasis or color · <b>Enter</b> adds a word · <b>Backspace</b> deletes empty · <b>← →</b> navigate</div>
+        <div class="hint" id="aiHint" hidden></div>
+      </div>
+    </div>
+
+    <!-- ================= STYLE & LAYOUT ================= -->
+    <div class="pane" id="pane-text" hidden>
       <div class="sec">
         <h3>Layout</h3>
         <div class="row"><label>Show</label>
@@ -229,18 +390,56 @@
         </div>
         <div class="row"><label>Fine Y</label><input type="range" id="posy" min="10" max="88" value="46"><span class="val" id="posyV"></span></div>
         <div class="row"><label>Per line</label><input type="range" id="maxchars" min="8" max="40" step="1" value="22"><span class="val" id="maxcharsV"></span></div>
-        <div class="hint">Center / a touch above is the Instagram-safe zone — the top progress bar and the bottom caption + buttons stay clear.</div>
+        <div class="row"><label>Letter Spacing</label><input type="range" id="letterspacing" min="-0.08" max="0.4" step="0.01" value="0"><span class="val" id="letterspacingV">0.00em</span></div>
+        <div class="row"><label>Line Spacing</label><input type="range" id="linespacing" min="0.1" max="2.0" step="0.05" value="1.15"><span class="val" id="linespacingV">1.15×</span></div>
+        <div class="hint">Use the Safe Zone bar below the preview to check Reels, TikTok, or Shorts UI boundaries.</div>
       </div>
 
       <div class="sec">
-        <h3>Style <button id="savePreset">save preset</button></h3>
-        <div class="row"><label>Font</label><select id="font"></select></div>
+        <h3>1 · Normal Text <button id="savePreset">save preset</button></h3>
+        <div class="row"><label>Font</label><select id="font"></select>
+          <button class="mini-btn" id="uploadFontBtn" type="button" title="Upload .ttf / .otf / .woff2 font">+ Font</button>
+          <input type="file" id="uploadFontFile" accept=".ttf,.otf,.woff,.woff2" hidden>
+        </div>
+        <div class="row"><label>Weight</label>
+          <select id="fontWeight">
+            <option value="">Template Default</option>
+            <option value="400">Regular (400)</option>
+            <option value="600">SemiBold (600)</option>
+            <option value="700">Bold (700)</option>
+            <option value="800">ExtraBold (800)</option>
+            <option value="900">Black (900)</option>
+          </select>
+        </div>
         <div class="row"><label>Size</label><input type="range" id="size" min="2.0" max="9" step="0.1" value="5"><span class="val" id="sizeV"></span></div>
-        <div class="row"><label>Text</label><input type="color" id="color" value="#ffffff">
-          <label style="width:auto;margin-left:4px">Accent</label><input type="color" id="accent" value="#ff5c39"></div>
-        <div class="row"><label>Outline</label><input type="range" id="outline" min="0" max="10" step="0.5" value="5"><span class="val" id="outlineV"></span></div>
-        <div class="row"><label>Caps</label>
+        <div class="row"><label>Fill Color</label><input type="color" id="color" value="#ffffff">
+          <label style="width:auto;margin-left:6px">Opacity</label><input type="range" id="textOpacity" min="0.2" max="1" step="0.05" value="1"><span class="val" id="textOpacityV">100%</span>
+        </div>
+        <div class="row"><label>Case / Style</label>
           <div class="seg" id="caps"><button data-v="false" class="on">Aa</button><button data-v="true">AA</button></div>
+          <div class="seg" id="fontItalic" style="flex:0.7"><button data-v="false" class="on">Norm</button><button data-v="true"><i>Italic</i></button></div>
+        </div>
+        <div class="row"><label>Outline</label><input type="range" id="outline" min="0" max="10" step="0.5" value="5"><span class="val" id="outlineV"></span>
+          <input type="color" id="outlineColor" value="#000000" title="Outline Color">
+        </div>
+        <div class="row"><label>Shadow</label><input type="range" id="shadowSize" min="0" max="0.18" step="0.01" value="0"><span class="val" id="shadowSizeV">0.00</span>
+          <input type="color" id="shadowColor" value="#000000" title="Shadow Color">
+        </div>
+        <div class="row"><label>Glow</label><input type="range" id="glowSize" min="0" max="0.80" step="0.05" value="0"><span class="val" id="glowSizeV">0.00</span>
+          <input type="color" id="glowColor" value="#ffffff" title="Glow Color">
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>2 · Accent / Active Text</h3>
+        <div class="row"><label>Accent Color</label><input type="color" id="accent" value="#ff5c39">
+          <label style="width:auto;margin-left:6px">Pulse</label>
+          <div class="seg" id="actPulse"><button data-v="false" class="on">Off</button><button data-v="true">On</button></div>
+        </div>
+        <div class="row"><label>Accent Glow</label><input type="range" id="actGlow" min="0" max="0.80" step="0.05" value="0"><span class="val" id="actGlowV">0.00</span></div>
+        <div class="row"><label>Highlight</label>
+          <div class="seg" id="actBg"><button data-v="false" class="on">Text</button><button data-v="true">Pill Box</button></div>
+          <div class="seg" id="actUnderline" style="flex:0.8"><button data-v="false" class="on">No Line</button><button data-v="true"><u>Rule</u></button></div>
         </div>
         <div class="row"><label>Word Pop</label>
           <div class="seg" id="popStyle">
@@ -256,26 +455,6 @@
             <button data-v="false">Off</button>
           </div>
         </div>
-      </div>
-
-      <div class="sec">
-        <h3>Words
-          <span class="wtools">
-            <button id="resync" title="Re-run alignment so the captions land back on the audio">↻ sync</button>
-            <button id="bulkBtn" title="Paste or edit the whole script at once">paste all</button>
-          </span>
-        </h3>
-        <div id="bulkWrap" hidden>
-          <textarea id="bulk" spellcheck="false" placeholder="Paste the corrected script here — one continuous line is fine."></textarea>
-          <div class="bulkRow">
-            <button id="bulkApply" class="btn" style="padding:8px">Replace all words</button>
-            <button id="bulkCancel">cancel</button>
-          </div>
-          <div class="hint">Timings are re-spread across the same stretch of video, weighted by word length. Word count can change.</div>
-        </div>
-        <div class="words" id="words"></div>
-        <div class="hint">Type to fix · <b>Enter</b> adds a word after · <b>Backspace</b> on an empty word deletes it · <b>← →</b> move between words</div>
-        <div class="hint" id="aiHint" hidden></div>
       </div>
     </div>
 
@@ -293,9 +472,37 @@
         <div id="presetsList" class="presets-list"></div>
       </div>
 
+      <div class="custom-styles-section">
+        <div class="presets-header">
+          <div class="presets-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Custom Text Styles</span>
+            <span class="preset-badge" id="customStylesBadge">0</span>
+          </div>
+          <button class="btn-create-style" id="btnOpenStyleCreator" title="Create a brand new text style">+ Create Style</button>
+        </div>
+        <div id="customStylesList" class="custom-styles-list"></div>
+      </div>
+
+      <div class="presets-section" id="rangesSec">
+        <div class="presets-header" style="margin-bottom:4px">
+          <div class="presets-title"><span>Template Ranges</span><span class="preset-badge" id="rangesBadge">0</span></div>
+          <button class="mini-btn" id="addRangeBtn" type="button">+ Add Range</button>
+        </div>
+        <div class="hint" style="margin-top:0">Override the template for specific seconds (e.g. 0s – 4s).</div>
+        <div id="rangesList" class="ranges-list"></div>
+      </div>
+
       <div class="tsearch">
         <div class="tsearch-label">All Templates</div>
         <input id="tsearch" placeholder="Find a template">
+      </div>
+      <div class="tcat-pills" id="tplCats">
+        <button data-c="all" class="on" type="button">All</button>
+        <button data-c="boxed" type="button">Boxed</button>
+        <button data-c="splash" type="button">Splash</button>
+        <button data-c="glow" type="button">Glow</button>
+        <button data-c="custom" type="button">Custom</button>
       </div>
       <div class="gallery" id="gallery"></div>
     </div>
@@ -314,36 +521,240 @@
         <div class="row"><label>Direction</label>
           <div class="seg" id="trdir"><button data-v="out" class="on">Out</button><button data-v="in">In</button></div>
         </div>
+        <div class="row"><label>Motion Feel</label>
+          <div class="seg" id="motionMode">
+            <button data-v="smooth" class="on">Smooth</button>
+            <button data-v="impact">Impact</button>
+          </div>
+        </div>
+        <div class="row"><label>Word Stagger</label>
+          <input type="range" id="wordStagger" min="0" max="200" step="10" value="70">
+          <span class="val" id="wordStaggerV">70ms</span>
+        </div>
+        <div class="row"><label>Animate Out</label>
+          <div class="seg" id="animateOut">
+            <button data-v="false" class="on">Off</button>
+            <button data-v="true">Scale Out</button>
+          </div>
+        </div>
         <div class="hint">Line = the whole caption block animates in. Word = every word animates in on its own, staggered.</div>
       </div>
     </div>
 
-    <div class="foot">
-      <div class="row" style="margin:0 0 10px">
-        <label>Size</label>
-        <div class="seg" id="outh">
-          <button data-v="1080" class="on">1080p</button>
-          <button data-v="720">720p</button>
+    <!-- ================= EXPORT ================= -->
+    <div class="pane" id="pane-export" hidden>
+      <div class="sec" style="border:0">
+        <h3>Video & Subtitle Export</h3>
+        <div class="row" style="margin:0 0 10px">
+          <label>Size</label>
+          <div class="seg" id="outh">
+            <button data-v="1080" class="on">1080p</button>
+            <button data-v="720">720p</button>
+          </div>
         </div>
-      </div>
-      <div class="row" style="margin:0 0 12px">
-        <label>Quality</label>
-        <div class="seg" id="outq">
-          <button data-v="high" class="on">High</button>
-          <button data-v="balanced">Balanced</button>
-          <button data-v="small">Small file</button>
+        <div class="row" style="margin:0 0 10px">
+          <label>Quality</label>
+          <div class="seg" id="outq">
+            <button data-v="high" class="on">High</button>
+            <button data-v="balanced">Balanced</button>
+            <button data-v="small">Small file</button>
+          </div>
         </div>
+        <div class="row" style="margin:0 0 10px">
+          <label>Background</label>
+          <div class="seg" id="chromaBg">
+            <button data-v="" class="on">Video</button>
+            <button data-v="#000000">Black</button>
+            <button data-v="#00FF00">Green</button>
+            <button data-v="#0000FF">Blue</button>
+            <button data-v="transparent" title="ProRes 4444 .MOV with transparent alpha channel">Alpha</button>
+          </div>
+        </div>
+        <div class="row" style="margin:0 0 14px">
+          <label>Audio Clean</label>
+          <div class="seg" id="audioClean">
+            <button data-v="false" class="on">Off</button>
+            <button data-v="true">Voice Boost</button>
+          </div>
+        </div>
+        <button class="btn" id="export">Export MP4</button>
+        <div class="sub-exports">
+          <button id="dlSrt" type="button">⬇ Download .SRT</button>
+          <button id="dlVtt" type="button">⬇ Download .VTT</button>
+        </div>
+        <div id="rbar" hidden><i></i></div>
+        <div class="prog" id="prog"></div>
+        <div class="err" id="err2"></div>
+        <div id="dlwrap"></div>
       </div>
-      <button class="btn" id="export">Export MP4</button>
-      <div id="rbar" hidden><i></i></div>
-      <div class="prog" id="prog"></div>
-      <div class="err" id="err2"></div>
-      <div id="dlwrap"></div>
     </div>
   </aside>
 </main>
 
-<script src="/static/player.js?v=2.6"></script>
+<!-- Modal backdrop & Style Creator Dialog -->
+<div class="modal-backdrop" id="styleModalBackdrop" hidden>
+  <div class="style-modal" id="styleModal">
+    <div class="modal-head">
+      <div class="modal-title">
+        <span id="styleModalHeading">Create New Text Style</span>
+        <small>Design a custom typography look with animations & effects</small>
+      </div>
+      <button class="modal-close" id="btnCloseStyleModal" type="button">✕</button>
+    </div>
+
+    <!-- Live Preview Sticky Header -->
+    <div class="style-preview-box">
+      <div class="preview-tag">LIVE PREVIEW</div>
+      <div class="preview-display" id="builderPreviewArea"></div>
+    </div>
+
+    <div class="modal-body">
+      <!-- Details -->
+      <div class="builder-sec">
+        <div class="builder-sec-title">Style Info & Font</div>
+        <div class="row">
+          <label>Style Name</label>
+          <input type="text" id="builderName" placeholder="e.g. Neon Cyber, Beast Gold" maxlength="32">
+        </div>
+        <div class="row">
+          <label>Tag / Hint</label>
+          <input type="text" id="builderHint" placeholder="e.g. cyan glow, bold stroke" maxlength="24">
+        </div>
+        <div class="row">
+          <label>Font</label>
+          <select id="builderFont" style="flex:1"></select>
+        </div>
+        <div class="row">
+          <label>Letter Spacing</label>
+          <input type="range" id="builderLs" min="-0.10" max="0.40" step="0.02" value="0.00">
+          <span class="val" id="builderLsV">0.00em</span>
+        </div>
+        <div class="row">
+          <label>Line Spacing</label>
+          <input type="range" id="builderLh" min="0.80" max="2.00" step="0.05" value="1.15">
+          <span class="val" id="builderLhV">1.15×</span>
+        </div>
+        <div class="row">
+          <label>Letter Case</label>
+          <div class="seg" id="builderCaps">
+            <button data-v="true" class="on" type="button">UPPERCASE</button>
+            <button data-v="false" type="button">Normal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colors -->
+      <div class="builder-sec">
+        <div class="builder-sec-title">Colors</div>
+        <div class="row">
+          <label>Base Text</label>
+          <span class="swatch"><input type="color" id="builderColor" value="#FFFFFF"> <span id="builderColorHex">#FFFFFF</span></span>
+        </div>
+        <div class="row">
+          <label>Accent / Active</label>
+          <span class="swatch"><input type="color" id="builderAccent" value="#22D3EE"> <span id="builderAccentHex">#22D3EE</span></span>
+        </div>
+      </div>
+
+      <!-- Base Typography Effect -->
+      <div class="builder-sec">
+        <div class="builder-sec-title">Base Text Effect</div>
+        <div class="seg-scroll" id="builderBaseEffect">
+          <button data-v="clean" class="on" type="button">Clean</button>
+          <button data-v="stroke" type="button">Heavy Stroke</button>
+          <button data-v="outline" type="button">Outline</button>
+          <button data-v="shadow" type="button">3D Shadow</button>
+          <button data-v="glow" type="button">Neon Glow</button>
+          <button data-v="gradient" type="button">Gradient</button>
+          <button data-v="linebg" type="button">Line Box</button>
+        </div>
+
+        <div id="subStroke" class="effect-sub" hidden>
+          <div class="row"><label>Stroke Size</label><input type="range" id="builderStrokeW" min="0.01" max="0.10" step="0.005" value="0.05"><span class="val" id="builderStrokeWV">0.05em</span></div>
+          <div class="row"><label>Stroke Color</label><span class="swatch"><input type="color" id="builderStrokeC" value="#000000"><span id="builderStrokeCHex">#000000</span></span></div>
+        </div>
+
+        <div id="subOutline" class="effect-sub" hidden>
+          <div class="row"><label>Outline Width</label><input type="range" id="builderOutlineW" min="1" max="10" step="1" value="4"><span class="val" id="builderOutlineWV">4</span></div>
+        </div>
+
+        <div id="subShadow" class="effect-sub" hidden>
+          <div class="row"><label>Shadow Depth</label><input type="range" id="builderShadowD" min="0.02" max="0.15" step="0.01" value="0.07"><span class="val" id="builderShadowDV">0.07em</span></div>
+          <div class="row"><label>Shadow Color</label><span class="swatch"><input type="color" id="builderShadowC" value="#000000"><span id="builderShadowCHex">#000000</span></span></div>
+        </div>
+
+        <div id="subGlow" class="effect-sub" hidden>
+          <div class="row"><label>Glow Radius</label><input type="range" id="builderGlowR" min="0.10" max="0.80" step="0.05" value="0.40"><span class="val" id="builderGlowRV">0.40em</span></div>
+          <div class="row"><label>Pulse Glow</label>
+            <div class="seg" id="builderGlowPulse">
+              <button data-v="true" class="on" type="button">On</button>
+              <button data-v="false" type="button">Off</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="subGradient" class="effect-sub" hidden>
+          <div class="row"><label>Angle</label>
+            <div class="seg" id="builderGradAngle">
+              <button data-v="180" class="on" type="button">Vertical</button>
+              <button data-v="90" type="button">Horizontal</button>
+              <button data-v="135" type="button">Diagonal</button>
+            </div>
+          </div>
+          <div class="row"><label>End Color</label><span class="swatch"><input type="color" id="builderGradEnd" value="#FF5C39"><span id="builderGradEndHex">#FF5C39</span></span></div>
+        </div>
+
+        <div id="subLineBg" class="effect-sub" hidden>
+          <div class="row"><label>Box Color</label><span class="swatch"><input type="color" id="builderLineBgC" value="#111827"><span id="builderLineBgCHex">#111827</span></span></div>
+          <div class="row"><label>Box Shape</label>
+            <div class="seg" id="builderLineRadius">
+              <button data-v="0.15" class="on" type="button">Rounded</button>
+              <button data-v="0.45" type="button">Full Pill</button>
+              <button data-v="0" type="button">Square</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spoken Word Highlight Effect -->
+      <div class="builder-sec">
+        <div class="builder-sec-title">Spoken Word Highlight & Motion</div>
+        <div class="row">
+          <label>Highlight</label>
+          <div class="seg-scroll" id="builderActLook">
+            <button data-v="color" class="on" type="button">Color Accent</button>
+            <button data-v="box" type="button">Solid Box</button>
+            <button data-v="grad" type="button">Accent Gradient</button>
+            <button data-v="underline" type="button">Underline</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Word Scale</label>
+          <div class="seg" id="builderActScale">
+            <button data-v="1.0" type="button">1.0× (None)</button>
+            <button data-v="1.12" class="on" type="button">1.12× (Pop)</button>
+            <button data-v="1.8" type="button">1.8× (Splash)</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>Entrance</label>
+          <div class="seg" id="builderEnter">
+            <button data-v="pop" class="on" type="button">Pop Bounce</button>
+            <button data-v="drop" type="button">Drop Slam</button>
+            <button data-v="none" type="button">Fade / None</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="btn-builder-cancel" id="btnCancelStyleModal" type="button">Cancel</button>
+      <button class="btn-builder-save" id="btnSaveCustomStyle" type="button">Save & Apply Style ✓</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/player.js?v=3.1"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -447,32 +858,108 @@ const S = {
   transition: { kind:"fade", scope:"line", dir:"out" },
   style: { font:"Inter", fontSizePct:3.0, color:"#ffffff", accent:"#c8ff00",
            outline:2, posYPct:46, uppercase:false, oneWord:false, maxCharsPerLine:26,
-           wordPop:1.0, wordBounce:"pop", wordFade:true },
+           letterSpacing:0, lineSpacing:1.15,
+           wordPop:1.0, wordBounce:"pop", wordFade:true,
+           motionMode:"smooth", wordStagger:70, animateOut:false,
+           fontWeight:null, fontItalic:false, outlineColor:"#000000",
+           shadowSize:0, shadowColor:"#000000", glowSize:0, glowColor:"#ffffff",
+           textOpacity:1.0, actGlow:0, actPulse:false, actBg:false, actUnderline:false },
+  ranges: [],
+  chromaBg: "",
+  audioClean: false,
 };
 
+let CUSTOM_FONTS = [];
+async function loadCustomFonts(){
+  try {
+    const r = await fetch("/api/fonts");
+    const d = await r.json();
+    CUSTOM_FONTS = d.fonts || [];
+    let styleEl = $("#custom-fonts-css");
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = "custom-fonts-css";
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = CUSTOM_FONTS.map(f =>
+      `@font-face { font-family: '${f.name}'; src: url('/fonts/${f.file}'); font-display: swap; }`
+    ).join("\n");
+    CUSTOM_FONTS.forEach(f => {
+      if (window.CS && window.CS.registerCustomFont) window.CS.registerCustomFont(f.name);
+    });
+    populateFontDropdown();
+  } catch(e){}
+}
+
+function populateFontDropdown(){
+  const fonts = ((window.CS && window.CS.FONTS) || ["Montserrat"]);
+  const cur = $("#font").value || S.style.font;
+  $("#font").innerHTML = fonts.map(f=>`<option>${f}</option>`).join("");
+  if (cur && fonts.includes(cur)) $("#font").value = cur;
+}
+
 function openEditor(){
-  $("#stage").innerHTML = `<div id="playerWrap"><div id="player"></div></div>`;
+  $("#stage").innerHTML = `
+    <div id="playerWrap">
+      <div id="player"></div>
+      <div class="safezone-overlay" id="safeZoneOverlay" hidden>
+        <div class="sz-top">Top UI / Header</div>
+        <div class="sz-right"></div>
+        <div class="sz-bot" id="szBotLabel">Captions / Buttons</div>
+      </div>
+    </div>
+    <div class="stage-bar" id="safeZoneBar">
+      <span>Safe Zone:</span>
+      <button data-sz="" class="on" type="button">Off</button>
+      <button data-sz="reels" type="button">Reels</button>
+      <button data-sz="tiktok" type="button">TikTok</button>
+      <button data-sz="shorts" type="button">Shorts</button>
+    </div>`;
   $("#side").hidden = false;
+  $("#newClipBtn").hidden = false;
+  $("#topExportBtn").hidden = false;
+  $("#newClipBtn").onclick = () => location.reload();
+  $("#topExportBtn").onclick = () => {
+    const expBtn = $('#tabs button[data-p="export"]');
+    if (expBtn) expBtn.click();
+  };
 
-  $("#font").innerHTML = ((window.CS && window.CS.FONTS) || ["Montserrat"]).map(f=>`<option>${f}</option>`).join("");
+  $("#safeZoneBar").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    segOn("#safeZoneBar", b);
+    const sz = b.dataset.sz;
+    const ov = $("#safeZoneOverlay");
+    ov.hidden = !sz;
+    if (sz === "reels") $("#szBotLabel").textContent = "Instagram Reels UI";
+    else if (sz === "tiktok") $("#szBotLabel").textContent = "TikTok UI";
+    else if (sz === "shorts") $("#szBotLabel").textContent = "YouTube Shorts UI";
+  });
 
+  populateFontDropdown();
+  loadCustomFonts();
+
+  initCustomStyles();
   if (!restorePreset()) applyTemplateDefaults(S.template);   // first run: use the template's own look
   buildTabs();
   renderUserPresets();
+  renderCustomStyles();
+  renderRanges();
   buildGallery();
   buildTransitions();
   bindControls();
+  bindCustomStyleBuilder();
   buildWords();
   syncVals();
-  CS.mount($("#player"), { ...META, words: WORDS, template: S.template, style: S.style, transition: S.transition });
+  CS.mount($("#player"), { ...META, words: WORDS, template: S.template, style: S.style, transition: S.transition, ranges: S.ranges, chromaBg: S.chromaBg });
 
 }
 
 function buildTabs(){
+  const panes = ["words","text","tpl","tr","export"];
   $("#tabs").addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return;
     [...$("#tabs").children].forEach(x=>x.classList.toggle("on", x===b));
-    ["text","tpl","tr"].forEach(p => $("#pane-"+p).hidden = (p !== b.dataset.p));
+    panes.forEach(p => $("#pane-"+p).hidden = (p !== b.dataset.p));
   });
 }
 
@@ -491,9 +978,23 @@ function cardPreview(key, customStyle = null){
     outline: activeStyle?.outline ?? def.outline ?? 4,
     uppercase: activeStyle?.uppercase ?? !!def.caps,
     font: activeStyle?.font || def.font,
+    letterSpacing: activeStyle?.letterSpacing != null ? activeStyle.letterSpacing : (def.ls ?? 0),
+    lineSpacing: activeStyle?.lineSpacing != null ? activeStyle.lineSpacing : (def.lh ?? 1.15),
     wordPop: activeStyle?.wordPop != null ? activeStyle.wordPop : 1.0,
     wordBounce: activeStyle?.wordBounce || "pop",
     wordFade: activeStyle?.wordFade !== false,
+    fontWeight: activeStyle?.fontWeight ?? null,
+    fontItalic: !!activeStyle?.fontItalic,
+    outlineColor: activeStyle?.outlineColor || "#000000",
+    shadowSize: activeStyle?.shadowSize || 0,
+    shadowColor: activeStyle?.shadowColor || "#000000",
+    glowSize: activeStyle?.glowSize || 0,
+    glowColor: activeStyle?.glowColor || "#ffffff",
+    textOpacity: activeStyle?.textOpacity != null ? activeStyle.textOpacity : 1.0,
+    actGlow: activeStyle?.actGlow || 0,
+    actPulse: !!activeStyle?.actPulse,
+    actBg: !!activeStyle?.actBg,
+    actUnderline: !!activeStyle?.actUnderline,
   };
   const ff    = CS.fontFamily(st.font);
   const ffAct = def.act && def.act.font ? CS.fontFamily(def.act.font) : ff;
@@ -520,17 +1021,24 @@ function cardPreview(key, customStyle = null){
   return wrap;
 }
 
+let activeTplCat = "all";
 function buildGallery(){
   const g = $("#gallery"); g.innerHTML = "";
   const q = ($("#tsearch").value || "").toLowerCase().trim();
   (CS.TEMPLATES || []).forEach(k => {
     const d = TD()[k] || {};
+    const def = TPL()[k] || {};
     if (q && !((d.name||k) + " " + (d.hint||"")).toLowerCase().includes(q)) return;
+    const isCust = !!(def.isCustomStyle);
+    if (activeTplCat === "boxed" && !(def.lineBg || def.act?.bg)) return;
+    if (activeTplCat === "splash" && !((def.act?.scale || 1) >= 1.6)) return;
+    if (activeTplCat === "glow" && !(def.glow || def.pulse || def.act?.glow)) return;
+    if (activeTplCat === "custom" && !isCust) return;
     const card = document.createElement("div");
     card.className = "tcard" + (k === S.template ? " on" : "");
     card.dataset.t = k;
     card.innerHTML =
-      `<div class="thead"><span>${d.name||k}</span><small>${d.hint||""}</small><span class="tick">✓</span></div>` +
+      `<div class="thead"><span>${d.name||k}</span>${isCust ? '<span class="csbadge">Custom</span>' : ''}<small>${d.hint||""}</small><span class="tick">✓</span></div>` +
       `<div class="tprev"></div>` +
       (k === S.template ? `<div class="tbody">
          <div class="row"><label>Primary</label>
@@ -545,6 +1053,12 @@ function buildGallery(){
 }
 
 $("#tsearch").addEventListener("input", buildGallery);
+$("#tplCats").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  activeTplCat = b.dataset.c || "all";
+  segOn("#tplCats", b);
+  buildGallery();
+});
 
 $("#gallery").addEventListener("click", e => {
   if (e.target.closest("input[type=color]")) return;
@@ -554,7 +1068,7 @@ $("#gallery").addEventListener("click", e => {
     activePresetId = null;
     S.template = card.dataset.t;
     applyTemplateDefaults(S.template);
-    push(); savePresetQuiet(); buildGallery(); renderUserPresets();
+    push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles();
     const el = $(`.tcard[data-t="${S.template}"]`); if (el) el.scrollIntoView({block:"nearest"});
   }
 });
@@ -566,6 +1080,7 @@ $("#gallery").addEventListener("input", e => {
   const c = $(`.tcard[data-t="${S.template}"] .tprev`);
   if (c) { c.innerHTML = ""; c.appendChild(cardPreview(S.template)); }
   renderUserPresets();
+  renderCustomStyles();
 });
 
 /* ================= transitions ================= */
@@ -575,8 +1090,15 @@ const TR_ICON = {
   pop:   `<circle cx="16" cy="16" r="5" fill="currentColor"/><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/>`,
   zoom:  `<circle cx="14" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2"/><line x1="14" y1="10" x2="14" y2="18" stroke="currentColor" stroke-width="2"/><line x1="10" y1="14" x2="18" y2="14" stroke="currentColor" stroke-width="2"/><line x1="20" y1="20" x2="27" y2="27" stroke="currentColor" stroke-width="2"/>`,
   scale: `<circle cx="5" cy="16" r="2" fill="currentColor"/><circle cx="11" cy="16" r="2" fill="currentColor"/><circle cx="17" cy="16" r="2" fill="currentColor"/><line x1="21" y1="16" x2="27" y2="16" stroke="currentColor" stroke-width="2"/><polyline points="24,13 27,16 24,19" fill="none" stroke="currentColor" stroke-width="2"/>`,
-  "slide-left": `<polyline points="18,8 10,16 18,24" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="26,8 18,16 26,24" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
-  "slide-up":   `<polyline points="8,18 16,10 24,18" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="8,26 16,18 24,26" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  "slide-left":  `<polyline points="18,8 10,16 18,24" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="26,8 18,16 26,24" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  "slide-right": `<polyline points="14,8 22,16 14,24" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="6,8 14,16 6,24" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  "slide-up":    `<polyline points="8,18 16,10 24,18" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="8,26 16,18 24,26" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  "slide-down":  `<polyline points="8,14 16,22 24,14" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="8,6 16,14 24,6" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  rise:          `<line x1="16" y1="25" x2="16" y2="8" stroke="currentColor" stroke-width="2.2"/><polyline points="10,14 16,8 22,14" fill="none" stroke="currentColor" stroke-width="2.2"/>`,
+  "bouncy-drop": `<line x1="16" y1="6" x2="16" y2="21" stroke="currentColor" stroke-width="2.2"/><polyline points="10,16 16,22 22,16" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="8" y1="26" x2="24" y2="26" stroke="currentColor" stroke-width="2"/>`,
+  "blur-fade":   `<circle cx="16" cy="16" r="9" fill="currentColor" opacity=".35"/><circle cx="16" cy="16" r="5" fill="currentColor" opacity=".75"/>`,
+  "blur-lift":   `<circle cx="16" cy="18" r="8" fill="currentColor" opacity=".35"/><polyline points="11,13 16,8 21,13" fill="none" stroke="currentColor" stroke-width="2.2"/>`,
+  flicker:       `<polygon points="18,4 9,17 15,17 14,28 23,15 17,15" fill="currentColor"/>`,
 };
 
 function buildTransitions(){
@@ -615,16 +1137,37 @@ function applyTemplateDefaults(t){
   if (d.outline != null) S.style.outline = d.outline;
   if (d.caps  != null) S.style.uppercase = d.caps;
   if (d.words != null) S.style.maxCharsPerLine = d.words;
+  if (d.ls != null) S.style.letterSpacing = d.ls;
+  else S.style.letterSpacing = 0;
+  if (d.lh != null) S.style.lineSpacing = d.lh;
+  else S.style.lineSpacing = 1.15;
+  S.style.fontWeight = null;
+  S.style.fontItalic = false;
+  S.style.outlineColor = "#000000";
+  S.style.shadowSize = 0;
+  S.style.shadowColor = "#000000";
+  S.style.glowSize = 0;
+  S.style.glowColor = "#ffffff";
+  S.style.textOpacity = 1.0;
+  S.style.actGlow = 0;
+  S.style.actPulse = false;
+  S.style.actBg = false;
+  S.style.actUnderline = false;
   syncVals();
 }
 
 function bindControls(){
-  const map = { size:"fontSizePct", outline:"outline", posy:"posYPct", maxchars:"maxCharsPerLine" };
+  const map = { size:"fontSizePct", outline:"outline", posy:"posYPct", maxchars:"maxCharsPerLine", letterspacing:"letterSpacing", linespacing:"lineSpacing", shadowSize:"shadowSize", glowSize:"glowSize", textOpacity:"textOpacity", actGlow:"actGlow" };
   Object.keys(map).forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[map[id]] = +$("#"+id).value; syncVals(); push(); savePresetQuiet(); }));
-  ["color","accent"].forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[id]=$("#"+id).value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); }));
-  $("#font").addEventListener("change", ()=>{ S.style.font=$("#font").value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); });
+  ["color","accent","outlineColor","shadowColor","glowColor"].forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[id]=$("#"+id).value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); }));
+  $("#fontWeight").addEventListener("change", ()=>{ S.style.fontWeight = $("#fontWeight").value ? +$("#fontWeight").value : null; push(); savePresetQuiet(); });
+  ["fontItalic","actPulse","actBg","actUnderline"].forEach(id => $("#"+id).addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    S.style[id] = b.dataset.v === "true"; segOn("#"+id, b); push(); savePresetQuiet();
+  }));
+  $("#font").addEventListener("change", ()=>{ S.style.font=$("#font").value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); });
   $("#caps").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
-    S.style.uppercase = b.dataset.v==="true"; segOn("#caps", b); push(); savePresetQuiet(); buildGallery(); renderUserPresets(); });
+    S.style.uppercase = b.dataset.v==="true"; segOn("#caps", b); push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); });
   $("#grp").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
     S.oneWord = S.style.oneWord = b.dataset.v==="word"; segOn("#grp", b); push(); savePresetQuiet(); });
   $("#pos").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
@@ -668,6 +1211,137 @@ function bindControls(){
   const saveCurBtn = $("#saveCurrentPresetBtn");
   if (saveCurBtn) saveCurBtn.addEventListener("click", () => saveCurrentUserPreset());
   $("#export").addEventListener("click", doExport);
+
+  // Motion feel, word stagger, animate out, chroma background, audio clean
+  $("#motionMode").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.style.motionMode = b.dataset.v; segOn("#motionMode", b); push(); savePresetQuiet();
+  });
+  $("#wordStagger").addEventListener("input", () => {
+    S.style.wordStagger = +$("#wordStagger").value;
+    $("#wordStaggerV").textContent = S.style.wordStagger + "ms";
+    push(); savePresetQuiet();
+  });
+  $("#animateOut").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.style.animateOut = b.dataset.v === "true"; segOn("#animateOut", b); push(); savePresetQuiet();
+  });
+  $("#chromaBg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.chromaBg = b.dataset.v; segOn("#chromaBg", b);
+    const pw = $("#playerWrap");
+    if (pw) pw.classList.toggle("transp", S.chromaBg === "transparent");
+    $("#export").textContent = S.chromaBg === "transparent" ? "Export Alpha .MOV" : "Export MP4";
+    push();
+  });
+  $("#audioClean").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.audioClean = b.dataset.v === "true"; segOn("#audioClean", b);
+  });
+
+  // Custom Font Upload
+  $("#uploadFontBtn").addEventListener("click", () => $("#uploadFontFile").click());
+  $("#uploadFontFile").addEventListener("change", async () => {
+    const f = $("#uploadFontFile").files[0];
+    if (!f) return;
+    const fd = new FormData();
+    fd.append("file", f);
+    try {
+      const r = await fetch("/api/upload-font", { method: "POST", body: fd });
+      const d = await r.json();
+      if (!r.ok || d.error) throw new Error(d.error || "Upload failed");
+      await loadCustomFonts();
+      S.style.font = d.name;
+      $("#font").value = d.name;
+      push(); savePresetQuiet(); buildGallery();
+    } catch (err) {
+      alert(err.message);
+    }
+    $("#uploadFontFile").value = "";
+  });
+
+  // Find & Replace + Word Utilities
+  $("#findBtn").addEventListener("click", () => {
+    $("#findWrap").hidden = !$("#findWrap").hidden;
+    if (!$("#findWrap").hidden) $("#findInput").focus();
+  });
+  $("#findCloseBtn").addEventListener("click", () => { $("#findWrap").hidden = true; });
+  $("#replaceAllBtn").addEventListener("click", () => {
+    const q = $("#findInput").value;
+    if (!q) return;
+    const rep = $("#replaceInput").value;
+    const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(esc, "gi");
+    WORDS.forEach(w => { w.text = (w.text || "").replace(re, rep); });
+    buildWords(); push();
+  });
+  $("#cleanPunctBtn").addEventListener("click", () => {
+    WORDS.forEach(w => { w.text = (w.text || "").replace(/[.,!?;:"'()\[\]{}…]+/g, "").trim(); });
+    buildWords(); push();
+  });
+  $("#closeGapsBtn").addEventListener("click", () => {
+    for (let i = 0; i < WORDS.length - 1; i++) {
+      const gap = WORDS[i + 1].start - WORDS[i].end;
+      if (gap > 0 && gap < 0.35) WORDS[i].end = WORDS[i + 1].start;
+    }
+    push();
+  });
+  const shiftAll = (delta) => {
+    WORDS.forEach(w => {
+      w.start = Math.max(0, +(w.start + delta).toFixed(3));
+      w.end = Math.max(w.start + 0.05, +(w.end + delta).toFixed(3));
+    });
+    push();
+  };
+  $("#shiftMinusBtn").addEventListener("click", () => shiftAll(-0.05));
+  $("#shiftPlusBtn").addEventListener("click", () => shiftAll(0.05));
+
+  // Word Inspector
+  $("#inspEmph").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || selectedWordIdx == null) return;
+    const w = WORDS[selectedWordIdx]; if (!w) return;
+    if (b.dataset.v) w.emph = b.dataset.v; else delete w.emph;
+    segOn("#inspEmph", b); updateWordInputClass(selectedWordIdx); push();
+  });
+  $("#inspColor").addEventListener("input", () => {
+    if (selectedWordIdx == null || !WORDS[selectedWordIdx]) return;
+    WORDS[selectedWordIdx].color = $("#inspColor").value;
+    updateWordInputClass(selectedWordIdx); push();
+  });
+  $("#inspClearColor").addEventListener("click", () => {
+    if (selectedWordIdx == null || !WORDS[selectedWordIdx]) return;
+    delete WORDS[selectedWordIdx].color;
+    $("#inspColor").value = S.style.color || "#ffffff";
+    updateWordInputClass(selectedWordIdx); push();
+  });
+  $("#inspBreakBtn").addEventListener("click", () => {
+    if (selectedWordIdx == null || !WORDS[selectedWordIdx]) return;
+    WORDS[selectedWordIdx].breakBefore = !WORDS[selectedWordIdx].breakBefore;
+    $("#inspBreakBtn").textContent = WORDS[selectedWordIdx].breakBefore ? "✓ New Line" : "New Line";
+    push();
+  });
+  $("#inspResetBtn").addEventListener("click", () => {
+    if (selectedWordIdx == null || !WORDS[selectedWordIdx]) return;
+    delete WORDS[selectedWordIdx].emph;
+    delete WORDS[selectedWordIdx].color;
+    delete WORDS[selectedWordIdx].breakBefore;
+    openWordInspector(selectedWordIdx);
+    updateWordInputClass(selectedWordIdx); push();
+  });
+
+  // Template Ranges
+  $("#addRangeBtn").addEventListener("click", () => {
+    const dur = META?.durationInSeconds || 15;
+    const lastEnd = S.ranges.length ? S.ranges[S.ranges.length - 1].end : 0;
+    const start = Math.min(dur - 1, Math.round(lastEnd));
+    const end = Math.min(dur, start + 4);
+    S.ranges.push({ start, end, template: S.template });
+    renderRanges(); push(); savePresetQuiet();
+  });
+
+  // SRT / VTT Subtitle Exports
+  $("#dlSrt").addEventListener("click", () => downloadSubtitles("srt"));
+  $("#dlVtt").addEventListener("click", () => downloadSubtitles("vtt"));
 }
 function segOn(sel, btn){ if(!btn) return; [...$(sel).children].forEach(x=>x.classList.toggle("on", x===btn)); }
 
@@ -678,6 +1352,12 @@ function syncVals(){
   $("#maxcharsV").textContent = S.style.maxCharsPerLine;
   $("#size").value=S.style.fontSizePct; $("#outline").value=S.style.outline;
   $("#posy").value=S.style.posYPct; $("#maxchars").value=S.style.maxCharsPerLine;
+  const ls = S.style.letterSpacing != null ? +S.style.letterSpacing : 0;
+  $("#letterspacing").value = ls;
+  $("#letterspacingV").textContent = (ls >= 0 ? "+" : "") + ls.toFixed(2) + "em";
+  const lh = S.style.lineSpacing != null ? +S.style.lineSpacing : 1.15;
+  $("#linespacing").value = lh;
+  $("#linespacingV").textContent = lh.toFixed(2) + "×";
   $("#color").value=S.style.color; $("#accent").value=S.style.accent; $("#font").value=S.style.font;
   [...$("#caps").children].forEach(x=>x.classList.toggle("on",(x.dataset.v==="true")===S.style.uppercase));
   [...$("#grp").children].forEach(x=>x.classList.toggle("on",(x.dataset.v==="word")===S.oneWord));
@@ -689,16 +1369,134 @@ function syncVals(){
   [...$("#popStyle").children].forEach(x=>x.classList.toggle("on", x.dataset.v === wb));
   const wf = S.style.wordFade !== false;
   [...$("#popFade").children].forEach(x=>x.classList.toggle("on", (x.dataset.v === "true") === wf));
+  const mm = S.style.motionMode || "smooth";
+  [...$("#motionMode").children].forEach(x=>x.classList.toggle("on", x.dataset.v === mm));
+  const ws = S.style.wordStagger != null ? +S.style.wordStagger : 70;
+  $("#wordStagger").value = ws;
+  $("#wordStaggerV").textContent = ws + "ms";
+  const ao = !!S.style.animateOut;
+  [...$("#animateOut").children].forEach(x=>x.classList.toggle("on", (x.dataset.v === "true") === ao));
+  $("#fontWeight").value = S.style.fontWeight || "";
+  $("#outlineColor").value = S.style.outlineColor || "#000000";
+  const sh = S.style.shadowSize || 0; $("#shadowSize").value = sh; $("#shadowSizeV").textContent = sh.toFixed(2);
+  $("#shadowColor").value = S.style.shadowColor || "#000000";
+  const gl = S.style.glowSize || 0; $("#glowSize").value = gl; $("#glowSizeV").textContent = gl.toFixed(2);
+  $("#glowColor").value = S.style.glowColor || "#ffffff";
+  const op = S.style.textOpacity != null ? S.style.textOpacity : 1.0; $("#textOpacity").value = op; $("#textOpacityV").textContent = Math.round(op * 100) + "%";
+  const ag = S.style.actGlow || 0; $("#actGlow").value = ag; $("#actGlowV").textContent = ag.toFixed(2);
+  ["fontItalic","actPulse","actBg","actUnderline"].forEach(id => {
+    [...$("#"+id).children].forEach(x=>x.classList.toggle("on", (x.dataset.v === "true") === !!S.style[id]));
+  });
 }
 
-function push(){ CS.update({ words: WORDS, template: S.template, style: { ...S.style }, transition: { ...S.transition } }); }
+function push(){
+  CS.update({
+    words: WORDS.map(w => ({ ...w })),
+    template: S.template,
+    style: { ...S.style },
+    transition: { ...S.transition },
+    ranges: [...S.ranges],
+    chromaBg: S.chromaBg || "",
+  });
+}
+
+let selectedWordIdx = null;
+function openWordInspector(i){
+  selectedWordIdx = i;
+  const w = WORDS[i];
+  if (!w) { $("#wordInsp").hidden = true; return; }
+  $("#wordInsp").hidden = false;
+  $("#inspWordLabel").textContent = `"${w.text}"`;
+  segOn("#inspEmph", $(`#inspEmph [data-v="${w.emph || ""}"]`));
+  $("#inspColor").value = w.color || S.style.color || "#ffffff";
+  $("#inspBreakBtn").textContent = w.breakBefore ? "✓ New Line" : "New Line";
+}
+function updateWordInputClass(i){
+  const inp = $(`#words input[data-i="${i}"]`);
+  const w = WORDS[i];
+  if (!inp || !w) return;
+  inp.classList.toggle("w-emph", !!w.emph);
+  inp.classList.toggle("w-col", !!w.color);
+  inp.style.setProperty("--wcol", w.color || "transparent");
+}
+
+function renderRanges(){
+  const list = $("#rangesList"), badge = $("#rangesBadge");
+  if (!list) return;
+  if (badge) badge.textContent = S.ranges.length;
+  list.innerHTML = "";
+  const tpls = CS.TEMPLATES || [];
+  S.ranges.forEach((rg, idx) => {
+    const row = document.createElement("div");
+    row.className = "range-row";
+    row.innerHTML = `
+      <input type="number" step="0.5" min="0" value="${rg.start}" title="Start (sec)">
+      <span>–</span>
+      <input type="number" step="0.5" min="0" value="${rg.end}" title="End (sec)">
+      <select>${tpls.map(t => `<option value="${t}" ${t===rg.template?"selected":""}>${TD()[t]?.name||t}</option>`).join("")}</select>
+      <button class="mini-btn" type="button" title="Remove range">✕</button>
+    `;
+    const [sInp, eInp] = row.querySelectorAll("input");
+    const sel = row.querySelector("select");
+    const del = row.querySelector("button");
+    sInp.oninput = () => { rg.start = +sInp.value || 0; push(); };
+    eInp.oninput = () => { rg.end = +eInp.value || 0; push(); };
+    sel.onchange = () => { rg.template = sel.value; push(); };
+    del.onclick = () => { S.ranges.splice(idx, 1); renderRanges(); push(); };
+    list.appendChild(row);
+  });
+}
+
+function fmtSubTime(sec, vtt){
+  const ms = Math.max(0, Math.round(sec * 1000));
+  const h = String(Math.floor(ms / 3600000)).padStart(2, "0");
+  const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
+  const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+  const f = String(ms % 1000).padStart(3, "0");
+  return `${h}:${m}:${s}${vtt ? "." : ","}${f}`;
+}
+function downloadSubtitles(fmt){
+  const vtt = fmt === "vtt";
+  const maxChars = S.oneWord ? 99 : (S.style.maxCharsPerLine || 22);
+  const lines = [];
+  let cur = [];
+  WORDS.forEach((w, i) => {
+    if (S.oneWord) { lines.push([w]); return; }
+    if (w.breakBefore && cur.length) { lines.push(cur); cur = []; }
+    cur.push(w);
+    const txt = cur.map(x => x.text).join(" ");
+    const gap = i + 1 < WORDS.length ? WORDS[i + 1].start - w.end : 99;
+    if (/[.,?!…]$/.test((w.text || "").trim()) || txt.length >= maxChars || (w.end - cur[0].start) >= 2.6 || gap >= 0.5) {
+      lines.push(cur); cur = [];
+    }
+  });
+  if (cur.length) lines.push(cur);
+
+  let out = vtt ? "WEBVTT\n\n" : "";
+  lines.forEach((ln, idx) => {
+    const start = fmtSubTime(ln[0].start, vtt);
+    const end = fmtSubTime(ln[ln.length - 1].end, vtt);
+    let txt = ln.map(w => w.text).join(" ");
+    if (S.style.uppercase) txt = txt.toUpperCase();
+    out += (vtt ? "" : `${idx + 1}\n`) + `${start} --> ${end}\n${txt}\n\n`;
+  });
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `captions.${fmt}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
 
 function buildWords(focus, atEnd){
   const c = $("#words"); c.innerHTML = "";
   WORDS.forEach((w,i)=>{
     const inp = document.createElement("input");
     inp.value = w.text; inp.dataset.i = i;
-    inp.oninput = () => { WORDS[i].text = inp.value; push(); };
+    if (w.emph) inp.classList.add("w-emph");
+    if (w.color) { inp.classList.add("w-col"); inp.style.setProperty("--wcol", w.color); }
+    inp.onfocus = () => openWordInspector(i);
+    inp.oninput = () => { WORDS[i].text = inp.value; if (selectedWordIdx === i) $("#inspWordLabel").textContent = `"${inp.value}"`; push(); };
     inp.onkeydown = (e) => {
       const at0 = inp.selectionStart === 0 && inp.selectionEnd === 0;
       const atN = inp.selectionStart === inp.value.length && inp.selectionEnd === inp.value.length;
@@ -939,6 +1737,474 @@ function restorePreset(){
   }catch(e){ return false; }
 }
 
+/* ================= custom text styles ================= */
+const CS_KEY = "capstudio.custom_text_styles";
+let editingStyleId = null;
+
+function getCustomStyles(){
+  try {
+    const raw = localStorage.getItem(CS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e) { return []; }
+}
+
+function saveCustomStylesList(list){
+  try { localStorage.setItem(CS_KEY, JSON.stringify(list)); }
+  catch(e){}
+}
+
+function initCustomStyles(){
+  const styles = getCustomStyles();
+  styles.forEach(s => {
+    if (window.CS && window.CS.registerTemplate) {
+      window.CS.registerTemplate(s.id, s);
+    }
+  });
+}
+
+function renderCustomStyles(){
+  const listEl = $("#customStylesList");
+  const badge = $("#customStylesBadge");
+  if (!listEl) return;
+  const styles = getCustomStyles();
+  if (badge) badge.textContent = styles.length;
+
+  if (styles.length === 0) {
+    listEl.innerHTML = `
+      <div class="presets-empty">
+        No custom text styles yet.<br>
+        Click <b>+ Create Style</b> to design stroke, shadow, glow, or gradient styles!
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = "";
+  styles.forEach(s => {
+    const card = document.createElement("div");
+    card.className = "cscard" + (s.id === S.template ? " on" : "");
+    card.dataset.id = s.id;
+
+    card.innerHTML = `
+      <div class="cshead">
+        <div class="csinfo">
+          <span class="csname" title="${s.name}">${s.name}</span>
+          <span class="csbadge">Custom</span>
+          <small>· ${s.font}</small>
+        </div>
+        <div class="csactions">
+          <button class="csbtn edit" title="Edit style" data-edit="${s.id}">✎ Edit</button>
+          <button class="csbtn del" title="Delete style" data-del="${s.id}">✕</button>
+        </div>
+      </div>
+      <div class="csprev"></div>
+    `;
+    card.querySelector(".csprev").appendChild(cardPreview(s.id));
+
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".csactions")) return;
+      applyCustomStyle(s.id);
+    });
+
+    const editBtn = card.querySelector(".csbtn.edit");
+    if (editBtn) {
+      editBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openStyleBuilder(s.id);
+      });
+    }
+
+    const delBtn = card.querySelector(".csbtn.del");
+    if (delBtn) {
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteCustomStyle(s.id, e);
+      });
+    }
+
+    listEl.appendChild(card);
+  });
+}
+
+function applyCustomStyle(id){
+  const styles = getCustomStyles();
+  const s = styles.find(x => x.id === id);
+  if (!s) return;
+  activePresetId = null;
+  S.template = s.id;
+  applyTemplateDefaults(s.id);
+  push();
+  savePresetQuiet();
+  buildGallery();
+  renderCustomStyles();
+  renderUserPresets();
+}
+
+function deleteCustomStyle(id, e){
+  if (e) e.stopPropagation();
+  const styles = getCustomStyles();
+  const s = styles.find(x => x.id === id);
+  const name = s ? s.name : "this style";
+  if (!confirm(`Delete custom style "${name}"?`)) return;
+
+  const next = styles.filter(x => x.id !== id);
+  saveCustomStylesList(next);
+
+  if (window.CS && window.CS.unregisterTemplate) {
+    window.CS.unregisterTemplate(id);
+  }
+
+  if (S.template === id) {
+    S.template = "clean";
+    applyTemplateDefaults("clean");
+  }
+
+  push();
+  savePresetQuiet();
+  buildGallery();
+  renderCustomStyles();
+}
+
+function showEffectSub(eff){
+  ["subStroke", "subOutline", "subShadow", "subGlow", "subGradient", "subLineBg"].forEach(id => {
+    const el = $("#" + id);
+    if (el) el.hidden = true;
+  });
+  if (eff === "stroke") $("#subStroke").hidden = false;
+  else if (eff === "outline") $("#subOutline").hidden = false;
+  else if (eff === "shadow") $("#subShadow").hidden = false;
+  else if (eff === "glow") $("#subGlow").hidden = false;
+  else if (eff === "gradient") $("#subGradient").hidden = false;
+  else if (eff === "linebg") $("#subLineBg").hidden = false;
+}
+
+function getBuilderDescriptor(){
+  const name = ($("#builderName").value || "").trim() || "Custom Style";
+  const hint = ($("#builderHint").value || "").trim() || "custom";
+  const font = $("#builderFont").value || "Montserrat";
+  const color = $("#builderColor").value;
+  const accent = $("#builderAccent").value;
+  const caps = $("#builderCaps .on")?.dataset.v === "true";
+  const ls = parseFloat($("#builderLs").value) || 0;
+  const lh = parseFloat($("#builderLh").value) || 1.15;
+  const baseEffect = $("#builderBaseEffect .on")?.dataset.v || "clean";
+
+  const def = {
+    name, hint, font, color, accent,
+    size: 4.8, outline: 0, caps, ls, lh,
+    isCustomStyle: true,
+  };
+
+  if (baseEffect === "stroke") {
+    def.stroke = parseFloat($("#builderStrokeW").value) || 0.05;
+    def.strokeColor = $("#builderStrokeC").value;
+  } else if (baseEffect === "outline") {
+    def.outline = parseInt($("#builderOutlineW").value, 10) || 4;
+  } else if (baseEffect === "shadow") {
+    def.drop = parseFloat($("#builderShadowD").value) || 0.07;
+    def.dropColor = $("#builderShadowC").value;
+  } else if (baseEffect === "glow") {
+    def.glow = parseFloat($("#builderGlowR").value) || 0.40;
+    def.pulse = $("#builderGlowPulse .on")?.dataset.v === "true";
+  } else if (baseEffect === "gradient") {
+    const angle = parseInt($("#builderGradAngle .on")?.dataset.v || "180", 10);
+    const endCol = $("#builderGradEnd").value;
+    def.grad = [angle, color, endCol];
+  } else if (baseEffect === "linebg") {
+    const bgCol = $("#builderLineBgC").value;
+    const rad = parseFloat($("#builderLineRadius .on")?.dataset.v || "0.15");
+    def.lineBg = { color: bgCol, radius: rad, pad: "0.22em 0.35em" };
+  }
+
+  const actLook = $("#builderActLook .on")?.dataset.v || "color";
+  const actScale = parseFloat($("#builderActScale .on")?.dataset.v || "1.12");
+  const act = { scale: actScale };
+
+  if (actLook === "color") {
+    act.color = "#ACCENT";
+  } else if (actLook === "box") {
+    act.bg = "#ACCENT";
+    act.color = (window.CS && window.CS.isLightColor) ? (window.CS.isLightColor(accent) ? "#0C0C0C" : "#FFFFFF") : "#0C0C0C";
+    act.radius = 0.18;
+  } else if (actLook === "grad") {
+    const light = (window.CS && window.CS.lightenHex) ? window.CS.lightenHex(accent, 20) : accent;
+    act.grad = [180, accent, light, accent];
+  } else if (actLook === "underline") {
+    act.underline = true;
+    act.color = "#ACCENT";
+  }
+  def.act = act;
+
+  const enter = $("#builderEnter .on")?.dataset.v || "pop";
+  if (enter !== "none") def.enter = enter;
+
+  return def;
+}
+
+function updateBuilderLivePreview(){
+  const area = $("#builderPreviewArea");
+  if (!area) return;
+  area.innerHTML = "";
+  const def = getBuilderDescriptor();
+  const st = {
+    color: def.color,
+    accent: def.accent,
+    outline: def.outline ?? 4,
+    uppercase: !!def.caps,
+    font: def.font,
+    letterSpacing: def.ls ?? 0,
+    lineSpacing: def.lh ?? 1.15,
+    wordPop: 1.0,
+    wordBounce: "pop",
+    wordFade: true,
+  };
+  const ff = (window.CS && window.CS.fontFamily) ? window.CS.fontFamily(st.font) : st.font;
+  const ffAct = def.act && def.act.font && window.CS ? window.CS.fontFamily(def.act.font) : ff;
+
+  const wrap = document.createElement("div");
+  wrap.className = "pl";
+  if (window.CS && window.CS.lineCss) {
+    Object.assign(wrap.style, window.CS.lineCss(def, st));
+  }
+  wrap.style.fontSize = "22px";
+
+  const words = ["Never", "GIVE", "UP"];
+  words.forEach((txt, i) => {
+    const active = i === 1;
+    const sp = document.createElement("span");
+    if (window.CS && window.CS.wordCss) {
+      const css = window.CS.wordCss(def, st, { active, passed: i === 0, line: i, ff, ffAct });
+      Object.assign(sp.style, css);
+    }
+    if (active && def.act && def.act.scale && def.act.scale < 1.6) {
+      sp.style.transform = `scale(${def.act.scale})`;
+    }
+    sp.textContent = txt;
+    wrap.appendChild(sp);
+  });
+  area.appendChild(wrap);
+}
+
+function openStyleBuilder(existingId = null){
+  editingStyleId = existingId;
+  const modal = $("#styleModalBackdrop");
+  if (!modal) return;
+
+  const fontSel = $("#builderFont");
+  if (fontSel && fontSel.options.length === 0) {
+    const fonts = (window.CS && window.CS.FONTS) || ["Montserrat", "Poppins", "Inter", "Anton", "Bebas Neue", "Archivo Black", "Luckiest Guy"];
+    fontSel.innerHTML = fonts.map(f => `<option value="${f}">${f}</option>`).join("");
+  }
+
+  if (existingId) {
+    const styles = getCustomStyles();
+    const s = styles.find(x => x.id === existingId);
+    if (s) {
+      $("#styleModalHeading").textContent = "Edit Text Style";
+      $("#builderName").value = s.name || "";
+      $("#builderHint").value = s.hint || "";
+      if (fontSel) fontSel.value = s.font || "Montserrat";
+      $("#builderColor").value = s.color || "#FFFFFF";
+      $("#builderColorHex").textContent = (s.color || "#FFFFFF").toUpperCase();
+      $("#builderAccent").value = s.accent || "#22D3EE";
+      $("#builderAccentHex").textContent = (s.accent || "#22D3EE").toUpperCase();
+      $("#builderLs").value = s.ls ?? 0;
+      $("#builderLsV").textContent = (s.ls ?? 0).toFixed(2) + "em";
+      $("#builderLh").value = s.lh ?? 1.15;
+      $("#builderLhV").textContent = (s.lh ?? 1.15).toFixed(2) + "×";
+      segOn("#builderCaps", $(`#builderCaps [data-v="${!!s.caps}"]`));
+
+      let baseEff = "clean";
+      if (s.stroke) {
+        baseEff = "stroke";
+        $("#builderStrokeW").value = s.stroke;
+        $("#builderStrokeWV").textContent = s.stroke.toFixed(3) + "em";
+        $("#builderStrokeC").value = s.strokeColor || "#000000";
+        $("#builderStrokeCHex").textContent = (s.strokeColor || "#000000").toUpperCase();
+      } else if (s.outline && s.outline > 0) {
+        baseEff = "outline";
+        $("#builderOutlineW").value = s.outline;
+        $("#builderOutlineWV").textContent = s.outline;
+      } else if (s.drop) {
+        baseEff = "shadow";
+        $("#builderShadowD").value = s.drop;
+        $("#builderShadowDV").textContent = s.drop.toFixed(2) + "em";
+        $("#builderShadowC").value = s.dropColor || "#000000";
+        $("#builderShadowCHex").textContent = (s.dropColor || "#000000").toUpperCase();
+      } else if (s.glow) {
+        baseEff = "glow";
+        $("#builderGlowR").value = s.glow;
+        $("#builderGlowRV").textContent = s.glow.toFixed(2) + "em";
+        segOn("#builderGlowPulse", $(`#builderGlowPulse [data-v="${!!s.pulse}"]`));
+      } else if (s.grad) {
+        baseEff = "gradient";
+        const angle = s.grad[0] || 180;
+        segOn("#builderGradAngle", $(`#builderGradAngle [data-v="${angle}"]`));
+        const endC = s.grad[2] || s.grad[1] || "#FF5C39";
+        $("#builderGradEnd").value = endC;
+        $("#builderGradEndHex").textContent = endC.toUpperCase();
+      } else if (s.lineBg) {
+        baseEff = "linebg";
+        $("#builderLineBgC").value = s.lineBg.color || "#111827";
+        $("#builderLineBgCHex").textContent = (s.lineBg.color || "#111827").toUpperCase();
+        segOn("#builderLineRadius", $(`#builderLineRadius [data-v="${s.lineBg.radius || 0.15}"]`));
+      }
+      segOn("#builderBaseEffect", $(`#builderBaseEffect [data-v="${baseEff}"]`));
+      showEffectSub(baseEff);
+
+      let actLook = "color";
+      if (s.act?.bg) actLook = "box";
+      else if (s.act?.grad) actLook = "grad";
+      else if (s.act?.underline) actLook = "underline";
+      segOn("#builderActLook", $(`#builderActLook [data-v="${actLook}"]`));
+
+      const actScale = (s.act?.scale != null) ? String(s.act.scale) : "1.12";
+      segOn("#builderActScale", $(`#builderActScale [data-v="${actScale}"]`) || $(`#builderActScale [data-v="1.12"]`));
+
+      const enter = s.enter || "none";
+      segOn("#builderEnter", $(`#builderEnter [data-v="${enter}"]`));
+    }
+  } else {
+    $("#styleModalHeading").textContent = "Create New Text Style";
+    $("#builderName").value = "Neon Wave";
+    $("#builderHint").value = "cyan punch";
+    if (fontSel) fontSel.value = "Montserrat";
+    $("#builderColor").value = "#FFFFFF";
+    $("#builderColorHex").textContent = "#FFFFFF";
+    $("#builderAccent").value = "#22D3EE";
+    $("#builderAccentHex").textContent = "#22D3EE";
+    $("#builderLs").value = 0.00;
+    $("#builderLsV").textContent = "0.00em";
+    $("#builderLh").value = 1.15;
+    $("#builderLhV").textContent = "1.15×";
+    segOn("#builderCaps", $(`#builderCaps [data-v="true"]`));
+    segOn("#builderBaseEffect", $(`#builderBaseEffect [data-v="glow"]`));
+    showEffectSub("glow");
+    $("#builderGlowR").value = 0.40;
+    $("#builderGlowRV").textContent = "0.40em";
+    segOn("#builderGlowPulse", $(`#builderGlowPulse [data-v="true"]`));
+    segOn("#builderActLook", $(`#builderActLook [data-v="color"]`));
+    segOn("#builderActScale", $(`#builderActScale [data-v="1.12"]`));
+    segOn("#builderEnter", $(`#builderEnter [data-v="pop"]`));
+  }
+
+  modal.hidden = false;
+  updateBuilderLivePreview();
+}
+
+function closeStyleBuilder(){
+  const modal = $("#styleModalBackdrop");
+  if (modal) modal.hidden = true;
+  editingStyleId = null;
+}
+
+function saveBuilderStyle(){
+  const name = ($("#builderName").value || "").trim();
+  if (!name) {
+    alert("Please enter a style name.");
+    $("#builderName").focus();
+    return;
+  }
+  const def = getBuilderDescriptor();
+  def.id = editingStyleId || ("custom_" + Date.now());
+
+  const styles = getCustomStyles();
+  const idx = styles.findIndex(x => x.id === def.id);
+  if (idx !== -1) {
+    styles[idx] = def;
+  } else {
+    styles.unshift(def);
+  }
+  saveCustomStylesList(styles);
+
+  if (window.CS && window.CS.registerTemplate) {
+    window.CS.registerTemplate(def.id, def);
+  }
+
+  activePresetId = null;
+  S.template = def.id;
+  applyTemplateDefaults(def.id);
+  push();
+  savePresetQuiet();
+  buildGallery();
+  renderCustomStyles();
+  closeStyleBuilder();
+}
+
+function bindCustomStyleBuilder(){
+  const openBtn = $("#btnOpenStyleCreator");
+  if (openBtn) openBtn.addEventListener("click", () => openStyleBuilder(null));
+  const closeBtn = $("#btnCloseStyleModal");
+  if (closeBtn) closeBtn.addEventListener("click", closeStyleBuilder);
+  const cancelBtn = $("#btnCancelStyleModal");
+  if (cancelBtn) cancelBtn.addEventListener("click", closeStyleBuilder);
+  const saveBtn = $("#btnSaveCustomStyle");
+  if (saveBtn) saveBtn.addEventListener("click", saveBuilderStyle);
+
+  const backdrop = $("#styleModalBackdrop");
+  if (backdrop) {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target.id === "styleModalBackdrop") closeStyleBuilder();
+    });
+  }
+
+  ["builderName", "builderHint", "builderFont"].forEach(id => {
+    const el = $("#" + id);
+    if (el) el.addEventListener("input", updateBuilderLivePreview);
+  });
+
+  [
+    { id: "builderColor", hex: "builderColorHex" },
+    { id: "builderAccent", hex: "builderAccentHex" },
+    { id: "builderStrokeC", hex: "builderStrokeCHex" },
+    { id: "builderShadowC", hex: "builderShadowCHex" },
+    { id: "builderGradEnd", hex: "builderGradEndHex" },
+    { id: "builderLineBgC", hex: "builderLineBgCHex" },
+  ].forEach(({ id, hex }) => {
+    const el = $("#" + id);
+    if (el) el.addEventListener("input", () => {
+      const h = $("#" + hex);
+      if (h) h.textContent = el.value.toUpperCase();
+      updateBuilderLivePreview();
+    });
+  });
+
+  [
+    { id: "builderLs", v: "builderLsV", fmt: x => (+x).toFixed(2) + "em" },
+    { id: "builderLh", v: "builderLhV", fmt: x => (+x).toFixed(2) + "×" },
+    { id: "builderStrokeW", v: "builderStrokeWV", fmt: x => (+x).toFixed(3) + "em" },
+    { id: "builderOutlineW", v: "builderOutlineWV", fmt: x => x },
+    { id: "builderShadowD", v: "builderShadowDV", fmt: x => (+x).toFixed(2) + "em" },
+    { id: "builderGlowR", v: "builderGlowRV", fmt: x => (+x).toFixed(2) + "em" },
+  ].forEach(({ id, v, fmt }) => {
+    const el = $("#" + id);
+    if (el) el.addEventListener("input", () => {
+      const valEl = $("#" + v);
+      if (valEl) valEl.textContent = fmt(el.value);
+      updateBuilderLivePreview();
+    });
+  });
+
+  ["builderCaps", "builderGlowPulse", "builderGradAngle", "builderLineRadius", "builderActLook", "builderActScale", "builderEnter"].forEach(segId => {
+    const el = $("#" + segId);
+    if (el) el.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      segOn("#" + segId, b);
+      updateBuilderLivePreview();
+    });
+  });
+
+  const baseEffEl = $("#builderBaseEffect");
+  if (baseEffEl) {
+    baseEffEl.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      segOn("#builderBaseEffect", b);
+      showEffectSub(b.dataset.v);
+      updateBuilderLivePreview();
+    });
+  }
+}
+
 // ---- export ----
 async function doExport(){
   $("#export").disabled = true; $("#export").textContent = "Rendering…";
@@ -960,8 +2226,44 @@ async function doExport(){
   })();
   const fd = new FormData();
   fd.append("job", JOB);
-  fd.append("words", JSON.stringify(WORDS.map(w=>({text:w.text,start:w.start,end:w.end}))));
+  fd.append("words", JSON.stringify(WORDS.map(w => {
+    const o = { text: w.text, start: w.start, end: w.end };
+    if (w.emph) o.emph = w.emph;
+    if (w.color) o.color = w.color;
+    if (w.breakBefore) o.breakBefore = true;
+    return o;
+  })));
   fd.append("template", S.template);
+  const curTpl = TPL()[S.template];
+  if (curTpl && curTpl.isCustomStyle) {
+    fd.append("customtemplate", JSON.stringify(curTpl));
+  }
+  if (S.ranges && S.ranges.length) {
+    fd.append("ranges", JSON.stringify(S.ranges));
+    const custMap = {};
+    S.ranges.forEach(r => {
+      const d = TPL()[r.template];
+      if (d && d.isCustomStyle) custMap[r.template] = d;
+    });
+    if (Object.keys(custMap).length) fd.append("customtemplates", JSON.stringify(custMap));
+  }
+  fd.append("motionmode", S.style.motionMode || "smooth");
+  fd.append("wordstagger", String(S.style.wordStagger != null ? S.style.wordStagger : 70));
+  fd.append("animateout", String(!!S.style.animateOut));
+  fd.append("chromabg", S.chromaBg || "");
+  fd.append("audioclean", String(!!S.audioClean));
+  if (S.style.fontWeight) fd.append("fontweight", String(S.style.fontWeight));
+  fd.append("fontitalic", String(!!S.style.fontItalic));
+  fd.append("outlinecolor", S.style.outlineColor || "#000000");
+  fd.append("shadowsize", String(S.style.shadowSize || 0));
+  fd.append("shadowcolor", S.style.shadowColor || "#000000");
+  fd.append("glowsize", String(S.style.glowSize || 0));
+  fd.append("glowcolor", S.style.glowColor || "#ffffff");
+  fd.append("textopacity", String(S.style.textOpacity != null ? S.style.textOpacity : 1.0));
+  fd.append("actglow", String(S.style.actGlow || 0));
+  fd.append("actpulse", String(!!S.style.actPulse));
+  fd.append("actbg", String(!!S.style.actBg));
+  fd.append("actunderline", String(!!S.style.actUnderline));
   fd.append("font", S.style.font);
   fd.append("size", S.style.fontSizePct);
   fd.append("color", S.style.color);
@@ -974,6 +2276,8 @@ async function doExport(){
   fd.append("wordfade", String(S.style.wordFade !== false));
   fd.append("oneword", String(S.oneWord));
   fd.append("maxchars", S.style.maxCharsPerLine);
+  fd.append("letterspacing", S.style.letterSpacing != null ? String(S.style.letterSpacing) : "0");
+  fd.append("linespacing", S.style.lineSpacing != null ? String(S.style.lineSpacing) : "1.15");
   fd.append("outheight", $("#outh .on")?.dataset.v || "1080");
   fd.append("outquality", $("#outq .on")?.dataset.v || "high");
   fd.append("trkind", S.transition.kind);
@@ -983,12 +2287,14 @@ async function doExport(){
     const r = await fetch("/api/render",{method:"POST",body:fd});
     const d = await r.json();
     if (!r.ok || d.error) throw new Error(d.error || ("HTTP "+r.status));
+    const fn = d.filename || "captioned.mp4";
     $("#prog").textContent = "";
-    $("#dlwrap").innerHTML = `<a class="dl" href="${d.url}" download="captioned.mp4">⬇ download captioned.mp4</a>`;
+    $("#dlwrap").innerHTML = `<a class="dl" href="${d.url}" download="${fn}">⬇ download ${fn}</a>`;
   }catch(e){ $("#prog").textContent=""; $("#err2").textContent = e.message; }
   polling = false;
   $("#rbar").hidden = true;
-  $("#export").disabled = false; $("#export").textContent = "Export MP4";
+  $("#export").disabled = false;
+  $("#export").textContent = S.chromaBg === "transparent" ? "Export Alpha .MOV" : "Export MP4";
 }
 </script>
 </body>
