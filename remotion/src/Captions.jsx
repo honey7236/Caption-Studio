@@ -3,7 +3,7 @@ import {
   AbsoluteFill, OffthreadVideo, Sequence, staticFile,
   useCurrentFrame, useVideoConfig, spring, interpolate,
 } from "remotion";
-import { fontFamily } from "./fonts.js";
+import { fontFamily, registerCustomFont } from "./fonts.js";
 import { TPL, TEMPLATES, TEMPLATE_DEFAULTS, wordCss, lineCss, transStyle,
          isSplash, emphasisIndex } from "./templates.js";
 
@@ -31,13 +31,21 @@ export const DEFAULT_PROPS = {
     outline: 5, posYPct: 46, uppercase: false, oneWord: false, maxCharsPerLine: 22,
     letterSpacing: 0, lineSpacing: 1.15,
     wordPop: 1.0, wordBounce: "pop", wordFade: true,
+    motionMode: "smooth", wordStagger: 70, animateOut: false,
   },
+  ranges: [],
+  chromaBg: "",
+  customFonts: [],
 };
 
 function groupLines(words, maxChars, oneWord) {
   if (oneWord) return words.map((w) => [w]);
   const out = []; let cur = [];
   words.forEach((w, i) => {
+    if (w.breakBefore && cur.length) {
+      out.push(cur);
+      cur = [];
+    }
     cur.push(w);
     const txt = cur.map((x) => x.text).join(" ");
     const gap = i + 1 < words.length ? words[i + 1].start - w.end : 99;
@@ -60,24 +68,28 @@ function Word({ w, i, activeIdx, emphIdx, splash, lineStart, def, st, ff, ffAct,
   const active = i === activeIdx;
   const passed = i < activeIdx;
 
-  // On a splash template the emphasis is fixed for the line: one chosen word is
-  // big for the line's whole life, so the layout is decided up front and never
-  // moves. Everywhere else the emphasis follows the voice.
-  const on = splash ? i === emphIdx : active;
-  const css = wordCss(def, st, { active: on, passed, line: lineIndex, ff, ffAct });
+  // On a splash template the emphasis is fixed for the line unless overridden per-word
+  const on = w.emph === "none" ? false
+    : (w.emph === "spotlight" || w.emph === "emphasize") ? true
+    : (splash ? i === emphIdx : active);
+  const css = wordCss(def, st, { active: on, passed, line: lineIndex, ff, ffAct, wordColor: w.color || undefined });
 
   // Customizable Word Pop / Bounce controls
   const popMult = st.wordPop != null ? Number(st.wordPop) : 1.0;
   const bounceStyle = st.wordBounce || (popMult === 0 ? "none" : "pop");
   const popFade = st.wordFade !== false;
+  const springCfg = st.motionMode === "impact"
+    ? { damping: 14, stiffness: 260, mass: 0.65 }
+    : { damping: 200, stiffness: 190, mass: 0.55 };
 
   // ---- entrance ----
   // Only animate per word where it's deliberate: the bouncy templates, or when
   // the user picked Word scope in Transitions. Otherwise the line comes in as
   // one block and just the highlight moves — the premium look.
   const perWord = (trans.scope === "word" && trans.kind !== "none") || !!def.enter;
-  const stagger = oneWord || !perWord ? 0 : i * 2.2;
-  const t = spring({ frame: frame - stagger, fps, config: { damping: 200, stiffness: 190, mass: 0.55 } });
+  const staggerFrames = ((st.wordStagger != null ? Number(st.wordStagger) : 70) / 1000) * fps;
+  const stagger = oneWord || !perWord ? 0 : i * staggerFrames;
+  const t = spring({ frame: frame - stagger, fps, config: springCfg });
   let anim = {};
   if (trans.scope === "word" && trans.kind !== "none") {
     anim = transStyle(trans.kind, trans.dir, t);
@@ -141,11 +153,13 @@ function Line({ line, lineIndex, def, st, height, oneWord, trans, frames }) {
   for (let i = 0; i < line.length; i++) if (tSec >= line[i].start - 0.02) activeIdx = i;
 
   const splash = isSplash(def);
-  const emphIdx = splash ? emphasisIndex(line) : -1;
+  const manualEmph = line.findIndex((w) => w.emph === "spotlight" || w.emph === "emphasize");
+  const emphIdx = splash ? (manualEmph !== -1 ? manualEmph : emphasisIndex(line)) : -1;
 
-  // critically damped: it settles instead of wobbling — a spring that overshoots
-  // is what makes auto-captions read as "CapCut", not premium
-  const t = spring({ frame, fps, config: { damping: 200, stiffness: 190, mass: 0.55 } });
+  const springCfg = st.motionMode === "impact"
+    ? { damping: 14, stiffness: 260, mass: 0.65 }
+    : { damping: 200, stiffness: 190, mass: 0.55 };
+  const t = spring({ frame, fps, config: springCfg });
 
   // ease out over the last frames of THIS sequence, however long it turned out
   const out = Math.max(3, Math.min(6, Math.round(frames * 0.22)));
@@ -155,6 +169,11 @@ function Line({ line, lineIndex, def, st, height, oneWord, trans, frames }) {
   const lineAnim = trans.scope === "line" && trans.kind !== "none"
     ? transStyle(trans.kind, trans.dir, t)
     : { opacity: t, transform: `translateY(${(1 - t) * 0.12}em)` };
+  if (st.animateOut && frame >= frames - out) {
+    const outScale = interpolate(frame, [frames - out, frames], [1, 0.92],
+      { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    lineAnim.transform = `${lineAnim.transform || ""} scale(${outScale.toFixed(3)})`.trim();
+  }
 
   const ff = fontFamily(st.font || def.font);
   const ffAct = def.act && def.act.font ? fontFamily(def.act.font) : ff;
@@ -188,25 +207,42 @@ function Line({ line, lineIndex, def, st, height, oneWord, trans, frames }) {
 export const Captions = (props) => {
   const p = { ...DEFAULT_PROPS, ...props, style: { ...DEFAULT_PROPS.style, ...(props.style || {}) } };
   const { fps } = useVideoConfig();
-  const custom = (p.customTemplate && (p.template === p.customTemplate.id || p.template === p.customTemplate.name))
-    ? p.customTemplate
-    : (p.customTemplates && p.customTemplates[p.template])
-    ? p.customTemplates[p.template]
-    : null;
-  const def = custom || TPL[p.template] || TPL.clean;
+  if (Array.isArray(p.customFonts)) {
+    p.customFonts.forEach((cf) => cf?.name && registerCustomFont(cf.name));
+  }
+  const resolveTpl = (id) => {
+    if (p.customTemplate && (id === p.customTemplate.id || id === p.customTemplate.name)) return p.customTemplate;
+    if (p.customTemplates && p.customTemplates[id]) return p.customTemplates[id];
+    return TPL[id] || null;
+  };
+  const baseDef = resolveTpl(p.template) || TPL.clean;
   const trans = { ...DEFAULT_PROPS.transition, ...(p.transition || {}) };
   const oneWord = !!p.style.oneWord;
-  const maxChars = oneWord ? 99 : (p.style.maxCharsPerLine || def.words || 22);
+  const maxChars = oneWord ? 99 : (p.style.maxCharsPerLine || baseDef.words || 22);
   const lines = groupLines(p.words || [], maxChars, oneWord);
+  const ranges = Array.isArray(p.ranges) ? p.ranges : [];
 
-  const videoSrc = !p.src ? null
+  const chroma = p.chromaBg || "";
+  const videoSrc = chroma ? null
+    : !p.src ? null
     : /^(https?:|data:|blob:)/.test(p.src) ? p.src : staticFile(p.src);
 
+  const fontCss = Array.isArray(p.customFonts) && p.customFonts.length
+    ? p.customFonts.filter((cf) => cf?.name && cf?.file).map((cf) => {
+        const url = /^(https?:|data:|blob:|\/)/.test(cf.file) ? cf.file : staticFile("fonts/" + cf.file);
+        return `@font-face { font-family: '${cf.name}'; src: url('${url}'); font-display: swap; }`;
+      }).join("\n")
+    : "";
+
   return (
-    <AbsoluteFill style={{ backgroundColor: "#000" }}>
+    <AbsoluteFill style={{ backgroundColor: chroma || "#000" }}>
+      {fontCss ? <style>{fontCss}</style> : null}
       {videoSrc ? <OffthreadVideo src={videoSrc} /> : null}
       {lines.map((line, idx) => {
-        const from = Math.round(line[0].start * fps);
+        const lStart = line[0].start;
+        const from = Math.round(lStart * fps);
+        const matchRange = ranges.find((r) => lStart >= r.start && lStart <= r.end);
+        const lineDef = (matchRange && resolveTpl(matchRange.template)) || baseDef;
         // hold the line a beat after the last word — but never past the next
         // line's entrance, or the two render on top of each other
         const next = lines[idx + 1];
@@ -215,7 +251,7 @@ export const Captions = (props) => {
         const to = Math.round(hold * fps);
         return (
           <Sequence key={idx} from={from} durationInFrames={Math.max(2, to - from)} layout="none">
-            <Line line={line} lineIndex={idx} def={def} st={p.style} height={p.height}
+            <Line line={line} lineIndex={idx} def={lineDef} st={p.style} height={p.height}
               oneWord={oneWord} trans={trans} frames={Math.max(2, to - from)} />
           </Sequence>
         );

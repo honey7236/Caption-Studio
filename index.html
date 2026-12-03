@@ -32,7 +32,7 @@
   main:has(aside[hidden]){ grid-template-columns:1fr; }
   @media(max-width:1080px){ main{ grid-template-columns:1fr; height:auto; } }
 
-  .stage{ display:flex; align-items:center; justify-content:center; padding:24px; overflow:auto; background:radial-gradient(60% 60% at 50% 40%, #12151b 0%, #0a0c10 100%); }
+  .stage{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:20px; overflow:auto; background:radial-gradient(60% 60% at 50% 40%, #12151b 0%, #0a0c10 100%); }
   .upload{ width:100%; max-width:540px; display:flex; flex-direction:column; gap:14px; }
   .drop{ border:1.5px dashed var(--line); border-radius:14px; padding:52px 24px; text-align:center; background:var(--panel); transition:.15s; }
   .drop.hot,.drop:hover{ border-color:var(--accent); background:var(--panel2); }
@@ -45,8 +45,16 @@
   .btn:disabled{ opacity:.45; cursor:default; }
   .err{ color:#ff7a7a; font-size:11.5px; white-space:pre-wrap; max-height:130px; overflow:auto; }
 
-  #playerWrap{ width:min(48vh,430px); aspect-ratio:9/16; background:#000; border-radius:14px; overflow:hidden; box-shadow:0 20px 70px #000b, 0 0 0 1px #ffffff08; }
+  #playerWrap{ position:relative; width:min(48vh,430px); aspect-ratio:9/16; background:#000; border-radius:14px; overflow:hidden; box-shadow:0 20px 70px #000b, 0 0 0 1px #ffffff08; }
   #player{ width:100%; height:100%; }
+  .safezone-overlay{ position:absolute; inset:0; pointer-events:none; z-index:20; }
+  .safezone-overlay[hidden]{ display:none; }
+  .sz-top{ position:absolute; top:0; left:0; right:0; height:13%; background:rgba(255,60,60,.16); border-bottom:1.5px dashed rgba(255,100,100,.65); display:flex; align-items:flex-end; justify-content:center; padding-bottom:3px; font-size:9px; font-weight:700; color:rgba(255,180,180,.9); letter-spacing:.08em; text-transform:uppercase; }
+  .sz-right{ position:absolute; top:38%; right:0; bottom:18%; width:15%; background:rgba(255,60,60,.14); border-left:1.5px dashed rgba(255,100,100,.6); }
+  .sz-bot{ position:absolute; bottom:0; left:0; right:0; height:22%; background:rgba(255,60,60,.18); border-top:1.5px dashed rgba(255,100,100,.65); display:flex; align-items:flex-start; justify-content:center; padding-top:4px; font-size:9px; font-weight:700; color:rgba(255,180,180,.9); letter-spacing:.08em; text-transform:uppercase; }
+  .stage-bar{ display:flex; align-items:center; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:4px 8px; font-size:11px; color:var(--dim); }
+  .stage-bar button{ background:transparent; border:0; color:var(--dim); padding:3px 7px; border-radius:6px; font-size:11px; font-weight:600; }
+  .stage-bar button.on{ background:var(--panel2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
 
   aside{ border-left:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; min-height:0; }
   aside[hidden]{ display:none; }   /* display:flex above would otherwise beat the UA [hidden] rule */
@@ -158,6 +166,26 @@
   .btn-builder-cancel:hover{ color:var(--ink); border-color:var(--dim); }
   .btn-builder-save{ background:linear-gradient(135deg, #0ea5e9, #2563eb); border:0; color:#fff; border-radius:8px; padding:8px 18px; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 2px 10px rgba(14,165,233,.3); transition:.15s; }
   .btn-builder-save:hover{ opacity:.93; box-shadow:0 4px 14px rgba(14,165,233,.45); }
+
+  /* ---- utility tools, word inspector, ranges, sub-exports ---- */
+  .mini-btn{ background:var(--bg); border:1px solid var(--line); color:var(--dim); border-radius:6px; padding:4px 8px; font-size:11px; font-weight:600; white-space:nowrap; }
+  .mini-btn:hover{ border-color:var(--accent); color:var(--ink); }
+  .find-box{ background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px; margin-bottom:9px; display:flex; flex-direction:column; gap:6px; }
+  .find-box[hidden]{ display:none; }
+  .find-row{ display:flex; gap:5px; align-items:center; }
+  .find-row input{ flex:1; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font-size:11.5px; }
+  .word-insp{ background:#181c24; border:1px solid rgba(255,92,57,.35); border-radius:8px; padding:8px 10px; margin-bottom:9px; display:flex; flex-direction:column; gap:7px; }
+  .word-insp[hidden]{ display:none; }
+  .word-insp-head{ display:flex; align-items:center; justify-content:space-between; font-size:11px; font-weight:700; color:var(--ink); }
+  .words input.w-emph{ border-color:#38bdf8; }
+  .words input.w-col{ box-shadow:inset 0 -2px 0 var(--wcol, transparent); }
+  .ranges-list{ display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+  .range-row{ display:flex; align-items:center; gap:5px; background:var(--panel2); border:1px solid var(--line); border-radius:7px; padding:5px 7px; font-size:11px; }
+  .range-row input[type=number]{ width:52px; background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:3px 5px; font-size:11px; }
+  .range-row select{ flex:1; min-width:0; background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:3px 5px; font-size:11px; }
+  .sub-exports{ display:flex; gap:6px; margin-top:7px; }
+  .sub-exports button{ flex:1; background:var(--bg); border:1px solid var(--line); color:var(--dim); border-radius:8px; padding:6px; font-size:11px; font-weight:600; }
+  .sub-exports button:hover{ border-color:var(--ok); color:var(--ink); }
   .tsearch-label{ font-size:10.5px; text-transform:uppercase; letter-spacing:.12em; color:var(--dim); margin-bottom:6px; font-weight:600; }
 
   /* ---- template gallery ---- */
@@ -286,7 +314,10 @@
 
       <div class="sec">
         <h3>Style <button id="savePreset">save preset</button></h3>
-        <div class="row"><label>Font</label><select id="font"></select></div>
+        <div class="row"><label>Font</label><select id="font"></select>
+          <button class="mini-btn" id="uploadFontBtn" type="button" title="Upload .ttf / .otf / .woff2 font">+ Font</button>
+          <input type="file" id="uploadFontFile" accept=".ttf,.otf,.woff,.woff2" hidden>
+        </div>
         <div class="row"><label>Size</label><input type="range" id="size" min="2.0" max="9" step="0.1" value="5"><span class="val" id="sizeV"></span></div>
         <div class="row"><label>Text</label><input type="color" id="color" value="#ffffff">
           <label style="width:auto;margin-left:4px">Accent</label><input type="color" id="accent" value="#ff5c39"></div>
@@ -313,10 +344,45 @@
       <div class="sec">
         <h3>Words
           <span class="wtools">
+            <button id="findBtn" title="Find and replace text">find</button>
+            <button id="cleanPunctBtn" title="Strip punctuation from all words">no punct</button>
+            <button id="closeGapsBtn" title="Snap short pauses together">close gaps</button>
             <button id="resync" title="Re-run alignment so the captions land back on the audio">↻ sync</button>
             <button id="bulkBtn" title="Paste or edit the whole script at once">paste all</button>
           </span>
         </h3>
+        <div id="findWrap" class="find-box" hidden>
+          <div class="find-row">
+            <input id="findInput" placeholder="Find word/text…">
+            <input id="replaceInput" placeholder="Replace with…">
+          </div>
+          <div class="find-row">
+            <button class="mini-btn" id="replaceAllBtn" type="button" style="flex:1">Replace All</button>
+            <button class="mini-btn" id="shiftMinusBtn" type="button" title="Shift all timings -50ms">-50ms</button>
+            <button class="mini-btn" id="shiftPlusBtn" type="button" title="Shift all timings +50ms">+50ms</button>
+            <button class="mini-btn" id="findCloseBtn" type="button">✕</button>
+          </div>
+        </div>
+        <div id="wordInsp" class="word-insp" hidden>
+          <div class="word-insp-head">
+            <span>Word: <b id="inspWordLabel">""</b></span>
+            <button class="mini-btn" id="inspResetBtn" type="button">Reset word</button>
+          </div>
+          <div class="row" style="margin:0"><label>Emphasis</label>
+            <div class="seg" id="inspEmph">
+              <button data-v="" class="on" type="button">Auto</button>
+              <button data-v="none" type="button">None</button>
+              <button data-v="emphasize" type="button">Accent</button>
+              <button data-v="spotlight" type="button">Big</button>
+            </div>
+          </div>
+          <div class="row" style="margin:0">
+            <label>Color</label>
+            <input type="color" id="inspColor" value="#ffffff">
+            <button class="mini-btn" id="inspClearColor" type="button">Clear</button>
+            <button class="mini-btn" id="inspBreakBtn" type="button" style="margin-left:auto">New Line</button>
+          </div>
+        </div>
         <div id="bulkWrap" hidden>
           <textarea id="bulk" spellcheck="false" placeholder="Paste the corrected script here — one continuous line is fine."></textarea>
           <div class="bulkRow">
@@ -357,6 +423,15 @@
         <div id="customStylesList" class="custom-styles-list"></div>
       </div>
 
+      <div class="presets-section" id="rangesSec">
+        <div class="presets-header" style="margin-bottom:4px">
+          <div class="presets-title"><span>Template Ranges</span><span class="preset-badge" id="rangesBadge">0</span></div>
+          <button class="mini-btn" id="addRangeBtn" type="button">+ Add Range</button>
+        </div>
+        <div class="hint" style="margin-top:0">Override the template for specific seconds (e.g. 0s – 4s).</div>
+        <div id="rangesList" class="ranges-list"></div>
+      </div>
+
       <div class="tsearch">
         <div class="tsearch-label">All Templates</div>
         <input id="tsearch" placeholder="Find a template">
@@ -378,19 +453,35 @@
         <div class="row"><label>Direction</label>
           <div class="seg" id="trdir"><button data-v="out" class="on">Out</button><button data-v="in">In</button></div>
         </div>
+        <div class="row"><label>Motion Feel</label>
+          <div class="seg" id="motionMode">
+            <button data-v="smooth" class="on">Smooth</button>
+            <button data-v="impact">Impact</button>
+          </div>
+        </div>
+        <div class="row"><label>Word Stagger</label>
+          <input type="range" id="wordStagger" min="0" max="200" step="10" value="70">
+          <span class="val" id="wordStaggerV">70ms</span>
+        </div>
+        <div class="row"><label>Animate Out</label>
+          <div class="seg" id="animateOut">
+            <button data-v="false" class="on">Off</button>
+            <button data-v="true">Scale Out</button>
+          </div>
+        </div>
         <div class="hint">Line = the whole caption block animates in. Word = every word animates in on its own, staggered.</div>
       </div>
     </div>
 
     <div class="foot">
-      <div class="row" style="margin:0 0 10px">
+      <div class="row" style="margin:0 0 8px">
         <label>Size</label>
         <div class="seg" id="outh">
           <button data-v="1080" class="on">1080p</button>
           <button data-v="720">720p</button>
         </div>
       </div>
-      <div class="row" style="margin:0 0 12px">
+      <div class="row" style="margin:0 0 8px">
         <label>Quality</label>
         <div class="seg" id="outq">
           <button data-v="high" class="on">High</button>
@@ -398,7 +489,26 @@
           <button data-v="small">Small file</button>
         </div>
       </div>
+      <div class="row" style="margin:0 0 8px">
+        <label>Background</label>
+        <div class="seg" id="chromaBg">
+          <button data-v="" class="on">Video</button>
+          <button data-v="#00FF00">Green</button>
+          <button data-v="#0000FF">Blue</button>
+        </div>
+      </div>
+      <div class="row" style="margin:0 0 10px">
+        <label>Audio Clean</label>
+        <div class="seg" id="audioClean">
+          <button data-v="false" class="on">Off</button>
+          <button data-v="true">Voice Boost</button>
+        </div>
+      </div>
       <button class="btn" id="export">Export MP4</button>
+      <div class="sub-exports">
+        <button id="dlSrt" type="button">⬇ Download .SRT</button>
+        <button id="dlVtt" type="button">⬇ Download .VTT</button>
+      </div>
       <div id="rbar" hidden><i></i></div>
       <div class="prog" id="prog"></div>
       <div class="err" id="err2"></div>
@@ -570,7 +680,7 @@
   </div>
 </div>
 
-<script src="/static/player.js?v=2.8"></script>
+<script src="/static/player.js?v=2.9"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -675,27 +785,88 @@ const S = {
   style: { font:"Inter", fontSizePct:3.0, color:"#ffffff", accent:"#c8ff00",
            outline:2, posYPct:46, uppercase:false, oneWord:false, maxCharsPerLine:26,
            letterSpacing:0, lineSpacing:1.15,
-           wordPop:1.0, wordBounce:"pop", wordFade:true },
+           wordPop:1.0, wordBounce:"pop", wordFade:true,
+           motionMode:"smooth", wordStagger:70, animateOut:false },
+  ranges: [],
+  chromaBg: "",
+  audioClean: false,
 };
 
+let CUSTOM_FONTS = [];
+async function loadCustomFonts(){
+  try {
+    const r = await fetch("/api/fonts");
+    const d = await r.json();
+    CUSTOM_FONTS = d.fonts || [];
+    let styleEl = $("#custom-fonts-css");
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = "custom-fonts-css";
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = CUSTOM_FONTS.map(f =>
+      `@font-face { font-family: '${f.name}'; src: url('/fonts/${f.file}'); font-display: swap; }`
+    ).join("\n");
+    CUSTOM_FONTS.forEach(f => {
+      if (window.CS && window.CS.registerCustomFont) window.CS.registerCustomFont(f.name);
+    });
+    populateFontDropdown();
+  } catch(e){}
+}
+
+function populateFontDropdown(){
+  const fonts = ((window.CS && window.CS.FONTS) || ["Montserrat"]);
+  const cur = $("#font").value || S.style.font;
+  $("#font").innerHTML = fonts.map(f=>`<option>${f}</option>`).join("");
+  if (cur && fonts.includes(cur)) $("#font").value = cur;
+}
+
 function openEditor(){
-  $("#stage").innerHTML = `<div id="playerWrap"><div id="player"></div></div>`;
+  $("#stage").innerHTML = `
+    <div id="playerWrap">
+      <div id="player"></div>
+      <div class="safezone-overlay" id="safeZoneOverlay" hidden>
+        <div class="sz-top">Top UI / Header</div>
+        <div class="sz-right"></div>
+        <div class="sz-bot" id="szBotLabel">Captions / Buttons</div>
+      </div>
+    </div>
+    <div class="stage-bar" id="safeZoneBar">
+      <span>Safe Zone:</span>
+      <button data-sz="" class="on" type="button">Off</button>
+      <button data-sz="reels" type="button">Reels</button>
+      <button data-sz="tiktok" type="button">TikTok</button>
+      <button data-sz="shorts" type="button">Shorts</button>
+    </div>`;
   $("#side").hidden = false;
 
-  $("#font").innerHTML = ((window.CS && window.CS.FONTS) || ["Montserrat"]).map(f=>`<option>${f}</option>`).join("");
+  $("#safeZoneBar").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    segOn("#safeZoneBar", b);
+    const sz = b.dataset.sz;
+    const ov = $("#safeZoneOverlay");
+    ov.hidden = !sz;
+    if (sz === "reels") $("#szBotLabel").textContent = "Instagram Reels UI";
+    else if (sz === "tiktok") $("#szBotLabel").textContent = "TikTok UI";
+    else if (sz === "shorts") $("#szBotLabel").textContent = "YouTube Shorts UI";
+  });
+
+  populateFontDropdown();
+  loadCustomFonts();
 
   initCustomStyles();
   if (!restorePreset()) applyTemplateDefaults(S.template);   // first run: use the template's own look
   buildTabs();
   renderUserPresets();
   renderCustomStyles();
+  renderRanges();
   buildGallery();
   buildTransitions();
   bindControls();
   bindCustomStyleBuilder();
   buildWords();
   syncVals();
-  CS.mount($("#player"), { ...META, words: WORDS, template: S.template, style: S.style, transition: S.transition });
+  CS.mount($("#player"), { ...META, words: WORDS, template: S.template, style: S.style, transition: S.transition, ranges: S.ranges, chromaBg: S.chromaBg });
 
 }
 
@@ -810,8 +981,15 @@ const TR_ICON = {
   pop:   `<circle cx="16" cy="16" r="5" fill="currentColor"/><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45"/>`,
   zoom:  `<circle cx="14" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2"/><line x1="14" y1="10" x2="14" y2="18" stroke="currentColor" stroke-width="2"/><line x1="10" y1="14" x2="18" y2="14" stroke="currentColor" stroke-width="2"/><line x1="20" y1="20" x2="27" y2="27" stroke="currentColor" stroke-width="2"/>`,
   scale: `<circle cx="5" cy="16" r="2" fill="currentColor"/><circle cx="11" cy="16" r="2" fill="currentColor"/><circle cx="17" cy="16" r="2" fill="currentColor"/><line x1="21" y1="16" x2="27" y2="16" stroke="currentColor" stroke-width="2"/><polyline points="24,13 27,16 24,19" fill="none" stroke="currentColor" stroke-width="2"/>`,
-  "slide-left": `<polyline points="18,8 10,16 18,24" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="26,8 18,16 26,24" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
-  "slide-up":   `<polyline points="8,18 16,10 24,18" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="8,26 16,18 24,26" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  "slide-left":  `<polyline points="18,8 10,16 18,24" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="26,8 18,16 26,24" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  "slide-right": `<polyline points="14,8 22,16 14,24" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="6,8 14,16 6,24" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  "slide-up":    `<polyline points="8,18 16,10 24,18" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="8,26 16,18 24,26" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  "slide-down":  `<polyline points="8,14 16,22 24,14" fill="none" stroke="currentColor" stroke-width="2.4"/><polyline points="8,6 16,14 24,6" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  rise:          `<line x1="16" y1="25" x2="16" y2="8" stroke="currentColor" stroke-width="2.2"/><polyline points="10,14 16,8 22,14" fill="none" stroke="currentColor" stroke-width="2.2"/>`,
+  "bouncy-drop": `<line x1="16" y1="6" x2="16" y2="21" stroke="currentColor" stroke-width="2.2"/><polyline points="10,16 16,22 22,16" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="8" y1="26" x2="24" y2="26" stroke="currentColor" stroke-width="2"/>`,
+  "blur-fade":   `<circle cx="16" cy="16" r="9" fill="currentColor" opacity=".35"/><circle cx="16" cy="16" r="5" fill="currentColor" opacity=".75"/>`,
+  "blur-lift":   `<circle cx="16" cy="18" r="8" fill="currentColor" opacity=".35"/><polyline points="11,13 16,8 21,13" fill="none" stroke="currentColor" stroke-width="2.2"/>`,
+  flicker:       `<polygon points="18,4 9,17 15,17 14,28 23,15 17,15" fill="currentColor"/>`,
 };
 
 function buildTransitions(){
@@ -907,6 +1085,133 @@ function bindControls(){
   const saveCurBtn = $("#saveCurrentPresetBtn");
   if (saveCurBtn) saveCurBtn.addEventListener("click", () => saveCurrentUserPreset());
   $("#export").addEventListener("click", doExport);
+
+  // Motion feel, word stagger, animate out, chroma background, audio clean
+  $("#motionMode").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.style.motionMode = b.dataset.v; segOn("#motionMode", b); push(); savePresetQuiet();
+  });
+  $("#wordStagger").addEventListener("input", () => {
+    S.style.wordStagger = +$("#wordStagger").value;
+    $("#wordStaggerV").textContent = S.style.wordStagger + "ms";
+    push(); savePresetQuiet();
+  });
+  $("#animateOut").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.style.animateOut = b.dataset.v === "true"; segOn("#animateOut", b); push(); savePresetQuiet();
+  });
+  $("#chromaBg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.chromaBg = b.dataset.v; segOn("#chromaBg", b); push();
+  });
+  $("#audioClean").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.audioClean = b.dataset.v === "true"; segOn("#audioClean", b);
+  });
+
+  // Custom Font Upload
+  $("#uploadFontBtn").addEventListener("click", () => $("#uploadFontFile").click());
+  $("#uploadFontFile").addEventListener("change", async () => {
+    const f = $("#uploadFontFile").files[0];
+    if (!f) return;
+    const fd = new FormData();
+    fd.append("file", f);
+    try {
+      const r = await fetch("/api/upload-font", { method: "POST", body: fd });
+      const d = await r.json();
+      if (!r.ok || d.error) throw new Error(d.error || "Upload failed");
+      await loadCustomFonts();
+      S.style.font = d.name;
+      $("#font").value = d.name;
+      push(); savePresetQuiet(); buildGallery();
+    } catch (err) {
+      alert(err.message);
+    }
+    $("#uploadFontFile").value = "";
+  });
+
+  // Find & Replace + Word Utilities
+  $("#findBtn").addEventListener("click", () => {
+    $("#findWrap").hidden = !$("#findWrap").hidden;
+    if (!$("#findWrap").hidden) $("#findInput").focus();
+  });
+  $("#findCloseBtn").addEventListener("click", () => { $("#findWrap").hidden = true; });
+  $("#replaceAllBtn").addEventListener("click", () => {
+    const q = $("#findInput").value;
+    if (!q) return;
+    const rep = $("#replaceInput").value;
+    const esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(esc, "gi");
+    WORDS.forEach(w => { w.text = (w.text || "").replace(re, rep); });
+    buildWords(); push();
+  });
+  $("#cleanPunctBtn").addEventListener("click", () => {
+    WORDS.forEach(w => { w.text = (w.text || "").replace(/[.,!?;:"'()\[\]{}…]+/g, "").trim(); });
+    buildWords(); push();
+  });
+  $("#closeGapsBtn").addEventListener("click", () => {
+    for (let i = 0; i < WORDS.length - 1; i++) {
+      const gap = WORDS[i + 1].start - WORDS[i].end;
+      if (gap > 0 && gap < 0.35) WORDS[i].end = WORDS[i + 1].start;
+    }
+    push();
+  });
+  const shiftAll = (delta) => {
+    WORDS.forEach(w => {
+      w.start = Math.max(0, +(w.start + delta).toFixed(3));
+      w.end = Math.max(w.start + 0.05, +(w.end + delta).toFixed(3));
+    });
+    push();
+  };
+  $("#shiftMinusBtn").addEventListener("click", () => shiftAll(-0.05));
+  $("#shiftPlusBtn").addEventListener("click", () => shiftAll(0.05));
+
+  // Word Inspector
+  $("#inspEmph").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || selectedWordIdx == null) return;
+    const w = WORDS[selectedWordIdx]; if (!w) return;
+    if (b.dataset.v) w.emph = b.dataset.v; else delete w.emph;
+    segOn("#inspEmph", b); updateWordInputClass(selectedWordIdx); push();
+  });
+  $("#inspColor").addEventListener("input", () => {
+    if (selectedWordIdx == null || !WORDS[selectedWordIdx]) return;
+    WORDS[selectedWordIdx].color = $("#inspColor").value;
+    updateWordInputClass(selectedWordIdx); push();
+  });
+  $("#inspClearColor").addEventListener("click", () => {
+    if (selectedWordIdx == null || !WORDS[selectedWordIdx]) return;
+    delete WORDS[selectedWordIdx].color;
+    $("#inspColor").value = S.style.color || "#ffffff";
+    updateWordInputClass(selectedWordIdx); push();
+  });
+  $("#inspBreakBtn").addEventListener("click", () => {
+    if (selectedWordIdx == null || !WORDS[selectedWordIdx]) return;
+    WORDS[selectedWordIdx].breakBefore = !WORDS[selectedWordIdx].breakBefore;
+    $("#inspBreakBtn").textContent = WORDS[selectedWordIdx].breakBefore ? "✓ New Line" : "New Line";
+    push();
+  });
+  $("#inspResetBtn").addEventListener("click", () => {
+    if (selectedWordIdx == null || !WORDS[selectedWordIdx]) return;
+    delete WORDS[selectedWordIdx].emph;
+    delete WORDS[selectedWordIdx].color;
+    delete WORDS[selectedWordIdx].breakBefore;
+    openWordInspector(selectedWordIdx);
+    updateWordInputClass(selectedWordIdx); push();
+  });
+
+  // Template Ranges
+  $("#addRangeBtn").addEventListener("click", () => {
+    const dur = META?.durationInSeconds || 15;
+    const lastEnd = S.ranges.length ? S.ranges[S.ranges.length - 1].end : 0;
+    const start = Math.min(dur - 1, Math.round(lastEnd));
+    const end = Math.min(dur, start + 4);
+    S.ranges.push({ start, end, template: S.template });
+    renderRanges(); push(); savePresetQuiet();
+  });
+
+  // SRT / VTT Subtitle Exports
+  $("#dlSrt").addEventListener("click", () => downloadSubtitles("srt"));
+  $("#dlVtt").addEventListener("click", () => downloadSubtitles("vtt"));
 }
 function segOn(sel, btn){ if(!btn) return; [...$(sel).children].forEach(x=>x.classList.toggle("on", x===btn)); }
 
@@ -934,16 +1239,123 @@ function syncVals(){
   [...$("#popStyle").children].forEach(x=>x.classList.toggle("on", x.dataset.v === wb));
   const wf = S.style.wordFade !== false;
   [...$("#popFade").children].forEach(x=>x.classList.toggle("on", (x.dataset.v === "true") === wf));
+  const mm = S.style.motionMode || "smooth";
+  [...$("#motionMode").children].forEach(x=>x.classList.toggle("on", x.dataset.v === mm));
+  const ws = S.style.wordStagger != null ? +S.style.wordStagger : 70;
+  $("#wordStagger").value = ws;
+  $("#wordStaggerV").textContent = ws + "ms";
+  const ao = !!S.style.animateOut;
+  [...$("#animateOut").children].forEach(x=>x.classList.toggle("on", (x.dataset.v === "true") === ao));
 }
 
-function push(){ CS.update({ words: WORDS, template: S.template, style: { ...S.style }, transition: { ...S.transition } }); }
+function push(){
+  CS.update({
+    words: WORDS,
+    template: S.template,
+    style: { ...S.style },
+    transition: { ...S.transition },
+    ranges: [...S.ranges],
+    chromaBg: S.chromaBg || "",
+  });
+}
+
+let selectedWordIdx = null;
+function openWordInspector(i){
+  selectedWordIdx = i;
+  const w = WORDS[i];
+  if (!w) { $("#wordInsp").hidden = true; return; }
+  $("#wordInsp").hidden = false;
+  $("#inspWordLabel").textContent = `"${w.text}"`;
+  segOn("#inspEmph", $(`#inspEmph [data-v="${w.emph || ""}"]`));
+  $("#inspColor").value = w.color || S.style.color || "#ffffff";
+  $("#inspBreakBtn").textContent = w.breakBefore ? "✓ New Line" : "New Line";
+}
+function updateWordInputClass(i){
+  const inp = $(`#words input[data-i="${i}"]`);
+  const w = WORDS[i];
+  if (!inp || !w) return;
+  inp.classList.toggle("w-emph", !!w.emph);
+  inp.classList.toggle("w-col", !!w.color);
+  inp.style.setProperty("--wcol", w.color || "transparent");
+}
+
+function renderRanges(){
+  const list = $("#rangesList"), badge = $("#rangesBadge");
+  if (!list) return;
+  if (badge) badge.textContent = S.ranges.length;
+  list.innerHTML = "";
+  const tpls = CS.TEMPLATES || [];
+  S.ranges.forEach((rg, idx) => {
+    const row = document.createElement("div");
+    row.className = "range-row";
+    row.innerHTML = `
+      <input type="number" step="0.5" min="0" value="${rg.start}" title="Start (sec)">
+      <span>–</span>
+      <input type="number" step="0.5" min="0" value="${rg.end}" title="End (sec)">
+      <select>${tpls.map(t => `<option value="${t}" ${t===rg.template?"selected":""}>${TD()[t]?.name||t}</option>`).join("")}</select>
+      <button class="mini-btn" type="button" title="Remove range">✕</button>
+    `;
+    const [sInp, eInp] = row.querySelectorAll("input");
+    const sel = row.querySelector("select");
+    const del = row.querySelector("button");
+    sInp.oninput = () => { rg.start = +sInp.value || 0; push(); };
+    eInp.oninput = () => { rg.end = +eInp.value || 0; push(); };
+    sel.onchange = () => { rg.template = sel.value; push(); };
+    del.onclick = () => { S.ranges.splice(idx, 1); renderRanges(); push(); };
+    list.appendChild(row);
+  });
+}
+
+function fmtSubTime(sec, vtt){
+  const ms = Math.max(0, Math.round(sec * 1000));
+  const h = String(Math.floor(ms / 3600000)).padStart(2, "0");
+  const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, "0");
+  const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+  const f = String(ms % 1000).padStart(3, "0");
+  return `${h}:${m}:${s}${vtt ? "." : ","}${f}`;
+}
+function downloadSubtitles(fmt){
+  const vtt = fmt === "vtt";
+  const maxChars = S.oneWord ? 99 : (S.style.maxCharsPerLine || 22);
+  const lines = [];
+  let cur = [];
+  WORDS.forEach((w, i) => {
+    if (S.oneWord) { lines.push([w]); return; }
+    if (w.breakBefore && cur.length) { lines.push(cur); cur = []; }
+    cur.push(w);
+    const txt = cur.map(x => x.text).join(" ");
+    const gap = i + 1 < WORDS.length ? WORDS[i + 1].start - w.end : 99;
+    if (/[.,?!…]$/.test((w.text || "").trim()) || txt.length >= maxChars || (w.end - cur[0].start) >= 2.6 || gap >= 0.5) {
+      lines.push(cur); cur = [];
+    }
+  });
+  if (cur.length) lines.push(cur);
+
+  let out = vtt ? "WEBVTT\n\n" : "";
+  lines.forEach((ln, idx) => {
+    const start = fmtSubTime(ln[0].start, vtt);
+    const end = fmtSubTime(ln[ln.length - 1].end, vtt);
+    let txt = ln.map(w => w.text).join(" ");
+    if (S.style.uppercase) txt = txt.toUpperCase();
+    out += (vtt ? "" : `${idx + 1}\n`) + `${start} --> ${end}\n${txt}\n\n`;
+  });
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `captions.${fmt}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
 
 function buildWords(focus, atEnd){
   const c = $("#words"); c.innerHTML = "";
   WORDS.forEach((w,i)=>{
     const inp = document.createElement("input");
     inp.value = w.text; inp.dataset.i = i;
-    inp.oninput = () => { WORDS[i].text = inp.value; push(); };
+    if (w.emph) inp.classList.add("w-emph");
+    if (w.color) { inp.classList.add("w-col"); inp.style.setProperty("--wcol", w.color); }
+    inp.onfocus = () => openWordInspector(i);
+    inp.oninput = () => { WORDS[i].text = inp.value; if (selectedWordIdx === i) $("#inspWordLabel").textContent = `"${inp.value}"`; push(); };
     inp.onkeydown = (e) => {
       const at0 = inp.selectionStart === 0 && inp.selectionEnd === 0;
       const atN = inp.selectionStart === inp.value.length && inp.selectionEnd === inp.value.length;
@@ -1673,12 +2085,32 @@ async function doExport(){
   })();
   const fd = new FormData();
   fd.append("job", JOB);
-  fd.append("words", JSON.stringify(WORDS.map(w=>({text:w.text,start:w.start,end:w.end}))));
+  fd.append("words", JSON.stringify(WORDS.map(w => {
+    const o = { text: w.text, start: w.start, end: w.end };
+    if (w.emph) o.emph = w.emph;
+    if (w.color) o.color = w.color;
+    if (w.breakBefore) o.breakBefore = true;
+    return o;
+  })));
   fd.append("template", S.template);
   const curTpl = TPL()[S.template];
   if (curTpl && curTpl.isCustomStyle) {
     fd.append("customtemplate", JSON.stringify(curTpl));
   }
+  if (S.ranges && S.ranges.length) {
+    fd.append("ranges", JSON.stringify(S.ranges));
+    const custMap = {};
+    S.ranges.forEach(r => {
+      const d = TPL()[r.template];
+      if (d && d.isCustomStyle) custMap[r.template] = d;
+    });
+    if (Object.keys(custMap).length) fd.append("customtemplates", JSON.stringify(custMap));
+  }
+  fd.append("motionmode", S.style.motionMode || "smooth");
+  fd.append("wordstagger", String(S.style.wordStagger != null ? S.style.wordStagger : 70));
+  fd.append("animateout", String(!!S.style.animateOut));
+  fd.append("chromabg", S.chromaBg || "");
+  fd.append("audioclean", String(!!S.audioClean));
   fd.append("font", S.style.font);
   fd.append("size", S.style.fontSizePct);
   fd.append("color", S.style.color);

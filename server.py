@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 ROOT = Path(__file__).parent
 WORK = ROOT / "work"; WORK.mkdir(exist_ok=True)
 STATIC = ROOT / "static"; STATIC.mkdir(exist_ok=True)
+FONTS = ROOT / "fonts"; FONTS.mkdir(exist_ok=True)
 REMOTION = ROOT / "remotion"
 PUBLIC = REMOTION / "public"; PUBLIC.mkdir(exist_ok=True)
 PY = str(ROOT / ".venv" / "Scripts" / "python.exe")
@@ -33,7 +34,10 @@ SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 # put in a filename.
 TEMPLATE_ID = re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
 LANG_CODE = re.compile(r"^[a-z]{2,3}(-[a-z]{2})?$")   # en, hi, gu, yue, hi-en …
-TRANSITIONS = {"none", "fade", "pop", "zoom", "scale", "slide-left", "slide-up"}
+TRANSITIONS = {
+    "none", "fade", "pop", "zoom", "scale", "slide-left", "slide-right",
+    "slide-up", "slide-down", "rise", "bouncy-drop", "blur-fade", "blur-lift", "flicker",
+}
 # Only this machine may drive the app. Matching on the HOST (not an exact
 # "http://localhost:8756" string) means any local spelling works — localhost,
 # 127.0.0.1, [::1], a different port — while a real cross-site page, which
@@ -43,6 +47,7 @@ MAX_UPLOAD = 2 * 1024 * 1024 * 1024   # 2 GB — 4K reels off a phone are big
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
+app.mount("/fonts", StaticFiles(directory=str(FONTS)), name="fonts")
 
 
 def is_local_origin(origin: str) -> bool:
@@ -287,6 +292,40 @@ async def realign(job: str = Form(...), words: str = Form(...)):
     return {"words": json.loads(wj.read_text(encoding="utf-8"))["words"]}
 
 
+FONT_EXTS = {".ttf", ".otf", ".woff2", ".woff"}
+
+
+def list_custom_fonts():
+    items = []
+    if FONTS.is_dir():
+        for p in sorted(FONTS.iterdir()):
+            if p.is_file() and p.suffix.lower() in FONT_EXTS:
+                name = re.sub(r"[^A-Za-z0-9 _-]", "", p.stem).strip() or p.stem
+                items.append({"name": name, "file": p.name})
+    return items
+
+
+@app.get("/api/fonts")
+def get_fonts():
+    return {"fonts": list_custom_fonts()}
+
+
+@app.post("/api/upload-font")
+async def upload_font(file: UploadFile):
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in FONT_EXTS:
+        return JSONResponse({"error": "Only .ttf, .otf, .woff, .woff2 fonts supported"}, 400)
+    stem = re.sub(r"[^A-Za-z0-9_-]+", "_", Path(file.filename or "CustomFont").stem).strip("_") or "CustomFont"
+    safe_file = f"{stem[:48]}{ext}"
+    dest = FONTS / safe_file
+    data = await file.read()
+    if len(data) > 25 * 1024 * 1024:
+        return JSONResponse({"error": "Font file too large (max 25MB)"}, 400)
+    dest.write_bytes(data)
+    name = re.sub(r"[^A-Za-z0-9 _-]", "", stem.replace("_", " ")).strip() or stem
+    return {"name": name, "file": safe_file}
+
+
 @app.post("/api/render")
 async def render(job: str = Form(...), words: str = Form(...), template: str = Form("clean"),
                  font: str = Form("Montserrat"), size: str = Form("4.8"),
@@ -298,6 +337,10 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
                  wordpop: str = Form("1.0"), wordbounce: str = Form("pop"),
                  wordfade: str = Form("true"),
                  letterspacing: str = Form("0"), linespacing: str = Form("1.15"),
+                 motionmode: str = Form("smooth"), wordstagger: str = Form("70"),
+                 animateout: str = Form("false"),
+                 ranges: str = Form(""), customtemplates: str = Form(""),
+                 chromabg: str = Form(""), audioclean: str = Form("false"),
                  customtemplate: str = Form(None),
                  outheight: str = Form("1080"), outquality: str = Form("high")):
     jd = job_dir(job)
@@ -305,7 +348,7 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
         template = "clean"
     if trkind not in TRANSITIONS:
         trkind = "fade"
-    if not re.match(r"^[A-Za-z0-9 ]{1,40}$", font or ""):
+    if not re.match(r"^[A-Za-z0-9 _-]{1,64}$", font or ""):
         font = "Montserrat"
     hexcol = lambda c, d: c if re.match(r"^#[0-9A-Fa-f]{6}$", c or "") else d
     custom_tpl = None
@@ -316,6 +359,22 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
                 custom_tpl = None
         except Exception:
             custom_tpl = None
+    range_list = []
+    if ranges:
+        try:
+            parsed_r = json.loads(ranges)
+            if isinstance(parsed_r, list):
+                range_list = [r for r in parsed_r if isinstance(r, dict) and "start" in r and "end" in r and "template" in r]
+        except Exception:
+            range_list = []
+    custom_tpls = {}
+    if customtemplates:
+        try:
+            parsed_ct = json.loads(customtemplates)
+            if isinstance(parsed_ct, dict):
+                custom_tpls = parsed_ct
+        except Exception:
+            custom_tpls = {}
     try:
         wordlist = json.loads(words)
         assert isinstance(wordlist, list) and len(wordlist) < 4000
@@ -332,6 +391,7 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
     if not staged.exists():
         if not await asyncio.to_thread(transcode_1080, src, staged, w, h, dur, jd):
             await asyncio.to_thread(shutil.copy, src, staged)
+    chroma = chromabg if chromabg in ("#00FF00", "#0000FF") else ""
     props = {
         # bare filename -> Remotion staticFile; renderjob.mjs copies the staged
         # video into the bundle's served public/ dir before rendering.
@@ -354,10 +414,18 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
             "wordFade": wordfade == "true",
             "letterSpacing": num(letterspacing, -0.2, 1.0, 0.0),
             "lineSpacing": num(linespacing, 0.1, 3.0, 1.15),
+            "motionMode": "impact" if motionmode == "impact" else "smooth",
+            "wordStagger": int(num(wordstagger, 0, 250, 70)),
+            "animateOut": animateout == "true",
         },
+        "ranges": range_list,
+        "chromaBg": chroma,
+        "customFonts": list_custom_fonts(),
     }
     if custom_tpl:
         props["customTemplate"] = custom_tpl
+    if custom_tpls:
+        props["customTemplates"] = custom_tpls
     props["export"] = {
         "height": 720 if outheight == "720" else 1080,
         "crf": {"high": 18, "balanced": 22, "small": 27}.get(outquality, 20),
@@ -374,6 +442,19 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
         capture_output=True, text=True, cwd=str(REMOTION), env=ENV)
     if r.returncode != 0 or not out.exists():
         return JSONResponse({"error": (r.stderr or r.stdout)[-3000:]}, status_code=500)
+
+    if audioclean == "true" and not chroma:
+        set_progress(jd, "cleaning audio", 96)
+        cleaned = jd / f"captioned_{template}_clean.mp4"
+        ff = await asyncio.to_thread(
+            subprocess.run,
+            ["ffmpeg", "-y", "-i", str(out), "-c:v", "copy",
+             "-af", "highpass=f=80,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11",
+             "-c:a", "aac", "-b:a", "192k", str(cleaned)],
+            capture_output=True, text=True, env=ENV)
+        if ff.returncode == 0 and cleaned.exists():
+            cleaned.replace(out)
+
     return {"url": f"/api/file/{job}/{out.name}"}
 
 

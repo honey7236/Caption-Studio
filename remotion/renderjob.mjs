@@ -42,6 +42,18 @@ if (inputProps.src && !/^https?:/.test(inputProps.src)) {
   if (!existsSync(to)) copyFileSync(from, to);
 }
 
+if (Array.isArray(inputProps.customFonts)) {
+  for (const cf of inputProps.customFonts) {
+    if (!cf || !cf.file) continue;
+    const fromF = path.join(here, "..", "fonts", path.basename(cf.file));
+    const toF = path.join(BUNDLE, "public", "fonts", path.basename(cf.file));
+    if (existsSync(fromF)) {
+      mkdirSync(path.dirname(toF), { recursive: true });
+      if (!existsSync(toF)) copyFileSync(fromF, toF);
+    }
+  }
+}
+
 const composition = await selectComposition({ serveUrl, id: "Captions", inputProps });
 
 // Export settings come through the props so the UI can offer them.

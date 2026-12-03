@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Player } from "@remotion/player";
 import { Captions, DEFAULT_PROPS } from "./Captions.jsx";
 import { TPL, TEMPLATES, TEMPLATE_DEFAULTS, TRANSITIONS, wordCss, lineCss, lightenHex, darkenHex, isLightColor } from "./templates.js";
-import { FONT_NAMES, fontFamily } from "./fonts.js";
+import { FONT_NAMES, fontFamily, registerCustomFont } from "./fonts.js";
 
 // In the browser preview there is no delayRender budget, so warm every font up
 // front — switching the Font dropdown then updates the preview instantly.
@@ -60,6 +60,10 @@ window.CS = {
   TRANSITIONS,
   TPL,
   fontFamily,
+  registerCustomFont(name) {
+    registerCustomFont(name);
+    if (name && !FONT_NAMES.includes(name)) FONT_NAMES.push(name);
+  },
   // the gallery cards render through the exact same style functions as the video
   wordCss, lineCss,
   lightenHex, darkenHex, isLightColor,

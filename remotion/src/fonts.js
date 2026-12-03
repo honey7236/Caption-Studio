@@ -77,8 +77,14 @@ const LOADERS = {
 
 export const FONT_NAMES = Object.keys(LOADERS);
 
+const CUSTOM_FONTS = new Set();
+export const registerCustomFont = (name) => {
+  if (name) CUSTOM_FONTS.add(name);
+};
+
 const cache = {};
 export const fontFamily = (name) => {
+  if (CUSTOM_FONTS.has(name)) return `'${name}', sans-serif`;
   const key = LOADERS[name] ? name : "Montserrat";
   if (!cache[key]) {
     try { cache[key] = LOADERS[key]().fontFamily; }

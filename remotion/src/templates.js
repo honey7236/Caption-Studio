@@ -118,6 +118,32 @@ export const TPL = {
               grad:[180, "#FFF368", "#F9F7A8", "#FCFBC5"], glow:0.2, drop:0.04, dropColor:"rgba(0,0,0,.35)" },
   pixel:    { name:"Pixel", hint:"retro", font:"Press Start 2P", weight:400, color:"#FFFFFF", accent:"#22D3EE", size:2.8, outline:4, lh:1.5, words:18,
               act:{ color:"#ACCENT" } },
+
+  // ---------- samsaam-inspired ----------
+  framepop: { name:"Frame Pop", hint:"lime box", font:"Anton", color:"#D9FF00", accent:"#FFFFFF", size:5.2, outline:0, caps:true, words:16,
+              lineBg:{ color:"#166534", radius:0.08, pad:"0.22em 0.35em" }, act:{ color:"#ACCENT", scale:1.06 } },
+  ripple:   { name:"Ripple", hint:"red pill", font:"Montserrat", weight:900, color:"#FFFFFF", accent:"#EF4444", size:4.8, outline:3, caps:true, words:18,
+              act:{ bg:"#ACCENT", color:"#FFFFFF", radius:0.35, scale:1.06 } },
+  marker:   { name:"Marker", hint:"blue strip", font:"Inter", weight:800, color:"#FFFFFF", accent:"#2563EB", size:4.6, outline:0, words:20,
+              lineBg:{ color:"#ACCENT", radius:0.05, pad:"0.15em 0.32em" }, act:{ color:"#FFE600", scale:1.05 } },
+  creative: { name:"Creative", hint:"dark pill", font:"Poppins", weight:700, color:"#FFFFFF", accent:"#22C55E", size:4.4, outline:0, words:22,
+              lineBg:{ color:"#064E3B", radius:0.45, pad:"0.24em 0.45em" }, act:{ color:"#ACCENT", scale:1.05 } },
+  podcast:  { name:"Podcast", hint:"read along", font:"Inter", weight:700, color:"#FFFFFF", accent:"#38BDF8", size:4.2, outline:3, words:24,
+              idle:{ opacity:0.45 }, act:{ color:"#ACCENT", scale:1.04 } },
+  portugal: { name:"Portugal", hint:"serif + rule", font:"Montserrat", weight:800, color:"#FFFFFF", accent:"#EF4444", size:4.2, outline:0, words:18,
+              act:{ font:"Instrument Serif", italic:true, color:"#ACCENT", scale:1.65, underline:true, weight:400 } },
+  bouncy:   { name:"Bouncy Trendy", hint:"neon tilt", font:"Archivo Black", color:"#BFFF00", accent:"#FFFFFF", size:4.8, outline:0, caps:true, rotate:-3, words:16,
+              drop:0.06, dropColor:"rgba(0,0,0,.6)", enter:"pop", act:{ color:"#ACCENT", scale:1.08 } },
+  devinjatho:{ name:"Devin Jatho", hint:"sunset grad", font:"Montserrat", weight:900, color:"#FF7A00", accent:"#EC4899", size:5.2, outline:0, caps:true, words:16,
+              grad:[90, "#FF7A00", "#EC4899"], drop:0.06, dropColor:"rgba(0,0,0,.65)", act:{ scale:1.08 } },
+  tradingbro:{ name:"Trading Bro", hint:"red punch", font:"Anton", color:"#FFFFFF", accent:"#EF4444", size:5.0, outline:0, caps:true, words:16,
+              drop:0.07, dropColor:"rgba(0,0,0,.75)", act:{ color:"#ACCENT", scale:1.85 } },
+  auraglow: { name:"Aura Glow", hint:"backlit", font:"Poppins", weight:700, color:"#FFFFFF", accent:"#A855F7", size:4.4, outline:0, words:22,
+              glow:0.42, pulse:true, act:{ color:"#ACCENT", glow:0.65, scale:1.06 } },
+  techbro:  { name:"Tech Bro", hint:"yellow bold", font:"Oswald", weight:700, color:"#9CA3AF", accent:"#FACC15", size:5.0, outline:0, caps:true, words:18,
+              drop:0.05, dropColor:"rgba(0,0,0,.7)", act:{ color:"#ACCENT", scale:1.1 } },
+  shadowtext:{ name:"Shadow Text", hint:"3d gold", font:"Archivo Black", color:"#FACC15", accent:"#FFFFFF", size:4.8, outline:0, caps:true, words:18,
+              drop:0.09, dropColor:"rgba(0,0,0,.85)", act:{ color:"#ACCENT", scale:1.07 } },
 };
 
 export const TEMPLATES = Object.keys(TPL);
@@ -242,9 +268,9 @@ const asGradient = (g) => ({
  *   o    — { active, passed, line, ff, ffAct }  ff = resolved font family names
  */
 export function wordCss(def, st, o = {}) {
-  const { active = false, passed = false, line = 0, ff, ffAct } = o;
-  const color = st.color || def.color || "#FFFFFF";
-  const accent = st.accent || def.accent || color;
+  const { active = false, passed = false, line = 0, ff, ffAct, wordColor } = o;
+  const color = wordColor || st.color || def.color || "#FFFFFF";
+  const accent = wordColor || st.accent || def.accent || color;
   const oEm = (st.outline ?? def.outline ?? 4) * 0.008;
   const a = def.act || {};
   const on = active && !!def.act;
@@ -421,13 +447,20 @@ export function lineCss(def, st) {
 
 // ---------------- transitions ----------------
 export const TRANSITIONS = [
-  { id: "none",       label: "None" },
-  { id: "fade",       label: "Fade" },
-  { id: "pop",        label: "Pop" },
-  { id: "zoom",       label: "Zoom" },
-  { id: "scale",      label: "Scale" },
-  { id: "slide-left", label: "Slide Left / Right" },
-  { id: "slide-up",   label: "Slide Up / Down" },
+  { id: "none",        label: "None" },
+  { id: "fade",        label: "Fade" },
+  { id: "pop",         label: "Pop" },
+  { id: "zoom",        label: "Zoom" },
+  { id: "scale",       label: "Scale" },
+  { id: "slide-left",  label: "Slide Left" },
+  { id: "slide-right", label: "Slide Right" },
+  { id: "slide-up",    label: "Slide Up" },
+  { id: "slide-down",  label: "Slide Down" },
+  { id: "rise",        label: "Soft Rise" },
+  { id: "bouncy-drop", label: "Bouncy Drop" },
+  { id: "blur-fade",   label: "Blur Fade" },
+  { id: "blur-lift",   label: "Blur Lift" },
+  { id: "flicker",     label: "Flicker In" },
 ];
 
 /** t: 0→1 entrance progress. dir: "in" | "out" */
@@ -435,12 +468,19 @@ export function transStyle(kind, dir, t) {
   const inv = 1 - t;
   const sign = dir === "in" ? 1 : -1;
   switch (kind) {
-    case "fade":       return { opacity: t };
-    case "pop":        return { opacity: t, transform: `translateY(${inv * 0.22}em) scale(${0.55 + 0.45 * t})` };
-    case "zoom":       return { opacity: t, transform: `scale(${dir === "in" ? 0.5 + 0.5 * t : 1.5 - 0.5 * t})` };
-    case "scale":      return { opacity: t, transform: `scaleX(${0.25 + 0.75 * t}) scaleY(${0.85 + 0.15 * t})` };
-    case "slide-left": return { opacity: t, transform: `translateX(${-sign * inv * 0.9}em)` };
-    case "slide-up":   return { opacity: t, transform: `translateY(${sign * inv * 0.9}em)` };
-    default:           return {};
+    case "fade":        return { opacity: t };
+    case "pop":         return { opacity: t, transform: `translateY(${inv * 0.22}em) scale(${0.55 + 0.45 * t})` };
+    case "zoom":        return { opacity: t, transform: `scale(${dir === "in" ? 0.5 + 0.5 * t : 1.5 - 0.5 * t})` };
+    case "scale":       return { opacity: t, transform: `scaleX(${0.25 + 0.75 * t}) scaleY(${0.85 + 0.15 * t})` };
+    case "slide-left":  return { opacity: t, transform: `translateX(${-sign * inv * 0.9}em)` };
+    case "slide-right": return { opacity: t, transform: `translateX(${sign * inv * 0.9}em)` };
+    case "slide-up":    return { opacity: t, transform: `translateY(${sign * inv * 0.9}em)` };
+    case "slide-down":  return { opacity: t, transform: `translateY(${-sign * inv * 0.9}em)` };
+    case "rise":        return { opacity: t, transform: `translateY(${inv * 0.32}em)` };
+    case "bouncy-drop": return { opacity: t, transform: `translateY(${-inv * 0.55}em) scale(${0.85 + 0.15 * t})` };
+    case "blur-fade":   return { opacity: t, filter: inv > 0.01 ? `blur(${(inv * 0.25).toFixed(3)}em)` : undefined };
+    case "blur-lift":   return { opacity: t, filter: inv > 0.01 ? `blur(${(inv * 0.22).toFixed(3)}em)` : undefined, transform: `translateY(${inv * 0.28}em)` };
+    case "flicker":     return { opacity: t < 0.85 ? (Math.sin(t * 28) > 0 ? t : 0.25) : 1 };
+    default:            return {};
   }
 }
