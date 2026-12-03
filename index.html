@@ -46,6 +46,7 @@
   .err{ color:#ff7a7a; font-size:11.5px; white-space:pre-wrap; max-height:130px; overflow:auto; }
 
   #playerWrap{ position:relative; width:min(48vh,430px); aspect-ratio:9/16; background:#000; border-radius:14px; overflow:hidden; box-shadow:0 20px 70px #000b, 0 0 0 1px #ffffff08; }
+  #playerWrap.transp{ background-color:#1a1d24; background-image:linear-gradient(45deg,#252a34 25%,transparent 25%),linear-gradient(-45deg,#252a34 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#252a34 75%),linear-gradient(-45deg,transparent 75%,#252a34 75%); background-size:20px 20px; background-position:0 0,0 10px,10px -10px,-10px 0; }
   #player{ width:100%; height:100%; }
   .safezone-overlay{ position:absolute; inset:0; pointer-events:none; z-index:20; }
   .safezone-overlay[hidden]{ display:none; }
@@ -493,8 +494,10 @@
         <label>Background</label>
         <div class="seg" id="chromaBg">
           <button data-v="" class="on">Video</button>
+          <button data-v="#000000">Black</button>
           <button data-v="#00FF00">Green</button>
           <button data-v="#0000FF">Blue</button>
+          <button data-v="transparent" title="ProRes 4444 .MOV with transparent alpha channel">Alpha</button>
         </div>
       </div>
       <div class="row" style="margin:0 0 10px">
@@ -680,7 +683,7 @@
   </div>
 </div>
 
-<script src="/static/player.js?v=2.9"></script>
+<script src="/static/player.js?v=3.0"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1102,7 +1105,11 @@ function bindControls(){
   });
   $("#chromaBg").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
-    S.chromaBg = b.dataset.v; segOn("#chromaBg", b); push();
+    S.chromaBg = b.dataset.v; segOn("#chromaBg", b);
+    const pw = $("#playerWrap");
+    if (pw) pw.classList.toggle("transp", S.chromaBg === "transparent");
+    $("#export").textContent = S.chromaBg === "transparent" ? "Export Alpha .MOV" : "Export MP4";
+    push();
   });
   $("#audioClean").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -2134,12 +2141,14 @@ async function doExport(){
     const r = await fetch("/api/render",{method:"POST",body:fd});
     const d = await r.json();
     if (!r.ok || d.error) throw new Error(d.error || ("HTTP "+r.status));
+    const fn = d.filename || "captioned.mp4";
     $("#prog").textContent = "";
-    $("#dlwrap").innerHTML = `<a class="dl" href="${d.url}" download="captioned.mp4">⬇ download captioned.mp4</a>`;
+    $("#dlwrap").innerHTML = `<a class="dl" href="${d.url}" download="${fn}">⬇ download ${fn}</a>`;
   }catch(e){ $("#prog").textContent=""; $("#err2").textContent = e.message; }
   polling = false;
   $("#rbar").hidden = true;
-  $("#export").disabled = false; $("#export").textContent = "Export MP4";
+  $("#export").disabled = false;
+  $("#export").textContent = S.chromaBg === "transparent" ? "Export Alpha .MOV" : "Export MP4";
 }
 </script>
 </body>

@@ -235,7 +235,7 @@ export const Captions = (props) => {
     : "";
 
   return (
-    <AbsoluteFill style={{ backgroundColor: chroma || "#000" }}>
+    <AbsoluteFill style={{ backgroundColor: chroma === "transparent" ? "transparent" : (chroma || "#000") }}>
       {fontCss ? <style>{fontCss}</style> : null}
       {videoSrc ? <OffthreadVideo src={videoSrc} /> : null}
       {lines.map((line, idx) => {

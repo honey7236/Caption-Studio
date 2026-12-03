@@ -70,15 +70,27 @@ const writeProgress = (pct, stage) => {
 };
 writeProgress(0, "starting");
 
+const isTransparent = inputProps.chromaBg === "transparent";
+const renderOpts = isTransparent
+  ? {
+      codec: "prores",
+      proresProfile: "4444",
+      pixelFormat: "yuva444p10le",
+      imageFormat: "png",
+    }
+  : {
+      codec: "h264",
+      crf,
+      x264Preset: "faster",
+    };
+
 await renderMedia({
   composition,
   serveUrl,
-  codec: "h264",
+  ...renderOpts,
   outputLocation: outPath,
   inputProps,
-  crf,
   scale,
-  x264Preset: "faster",
   concurrency: 4,
   chromiumOptions: { gl: "angle" },
   onProgress: ({ progress, stitchStage }) => {

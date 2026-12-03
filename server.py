@@ -391,7 +391,7 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
     if not staged.exists():
         if not await asyncio.to_thread(transcode_1080, src, staged, w, h, dur, jd):
             await asyncio.to_thread(shutil.copy, src, staged)
-    chroma = chromabg if chromabg in ("#00FF00", "#0000FF") else ""
+    chroma = chromabg if chromabg in ("#00FF00", "#0000FF", "#000000", "transparent") else ""
     props = {
         # bare filename -> Remotion staticFile; renderjob.mjs copies the staged
         # video into the bundle's served public/ dir before rendering.
@@ -434,7 +434,7 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
     (jd / "render.json").unlink(missing_ok=True)   # clear the last run's progress
     pf = jd / "props.json"
     pf.write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
-    out = jd / f"captioned_{template}.mp4"
+    out = jd / (f"captioned_{template}_alpha.mov" if chroma == "transparent" else f"captioned_{template}.mp4")
 
     r = await asyncio.to_thread(
         subprocess.run,
@@ -455,7 +455,7 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
         if ff.returncode == 0 and cleaned.exists():
             cleaned.replace(out)
 
-    return {"url": f"/api/file/{job}/{out.name}"}
+    return {"url": f"/api/file/{job}/{out.name}", "filename": out.name}
 
 
 if __name__ == "__main__":
