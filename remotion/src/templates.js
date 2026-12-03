@@ -385,7 +385,7 @@ export function wordCss(def, st, o = {}) {
     }
     if (a.underline) s.boxShadow = `inset 0 -0.08em 0 ${accent}`;
   }
-  if (!active && idle.opacity != null) s.opacity = passed ? 1 : idle.opacity;
+  if (!active && idle.opacity != null) s.opacity = (st.wordFade === false || passed) ? 1 : idle.opacity;
   if (!active && idle.blur) s.filter = [s.filter, `blur(${idle.blur}em)`].filter(Boolean).join(" ");
 
   return s;
