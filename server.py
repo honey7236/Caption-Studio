@@ -86,23 +86,43 @@ def num(v, lo, hi, default):
 
 
 def probe(video: Path):
-    j = json.loads(subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "v:0",
-         "-show_entries", "stream=width,height:stream_side_data=rotation:format=duration",
+    r = subprocess.run(
+        ["ffprobe", "-v", "error",
+         "-show_entries", "stream=codec_type,width,height,duration:stream_side_data=rotation:format=duration",
          "-of", "json", str(video)],
-        capture_output=True, text=True).stdout)
-    s = j["streams"][0]
-    w, h = int(s["width"]), int(s["height"])
-    rot = 0
-    for sd in s.get("side_data_list", []):
-        if "rotation" in sd:
-            rot = abs(int(sd["rotation"])) % 180
-    if rot == 90:
-        w, h = h, w
-    dur = float(j["format"]["duration"])
-    if w > 1080:
-        h = round(h * 1080 / w); h += h % 2; w = 1080
-    return w, h, dur
+        capture_output=True, text=True)
+    try:
+        j = json.loads(r.stdout or "{}")
+    except json.JSONDecodeError:
+        j = {}
+    streams = j.get("streams") or []
+    fmt_dur = (j.get("format") or {}).get("duration")
+
+    v = next((s for s in streams if s.get("codec_type") == "video" and s.get("width") and s.get("height")), None)
+    if v:
+        w, h = int(v["width"]), int(v["height"])
+        rot = 0
+        for sd in v.get("side_data_list", []):
+            if "rotation" in sd:
+                try:
+                    rot = abs(int(float(sd["rotation"]))) % 180
+                except (TypeError, ValueError):
+                    pass
+        if rot == 90:
+            w, h = h, w
+        dur = float(fmt_dur or v.get("duration") or 0)
+        if w > 1080:
+            h = round(h * 1080 / w); h += h % 2; w = 1080
+        return w, h, dur, True
+
+    a = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    if a:
+        dur = float(fmt_dur or a.get("duration") or 0)
+        if dur <= 0:
+            raise ValueError("Could not determine audio duration.")
+        return 1080, 1920, dur, False
+
+    raise ValueError("Uploaded file has no valid video or audio stream.")
 
 
 def sweep_old(hours=24):
@@ -148,15 +168,26 @@ def progress(job: str):
     return {"stage": "starting", "pct": 0}
 
 
-def transcode_1080(src: Path, dst: Path, w: int, h: int, dur: float, job: Path):
-    """ffmpeg downscale, reporting real progress (this is the slow step for 4K clips)."""
-    p = subprocess.Popen(
-        ["ffmpeg", "-y", "-i", str(src),
-         "-vf", f"scale={w}:{h}:flags=bicubic,format=yuv420p",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
-         "-progress", "pipe:1", "-nostats", str(dst)],
-        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+def transcode_1080(src: Path, dst: Path, w: int, h: int, dur: float, job: Path, has_video: bool = True):
+    """ffmpeg downscale (or black canvas for audio-only), reporting real progress."""
+    if has_video:
+        cmd = [
+            "ffmpeg", "-y", "-i", str(src),
+            "-vf", f"scale={w}:{h}:flags=bicubic,format=yuv420p",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+            "-progress", "pipe:1", "-nostats", str(dst),
+        ]
+    else:
+        cmd = [
+            "ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=black:s={w}x{h}:r=30",
+            "-i", str(src),
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
+            "-movflags", "+faststart", "-shortest",
+            "-progress", "pipe:1", "-nostats", str(dst),
+        ]
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
     for line in p.stdout or []:
         if line.startswith("out_time_ms=") and dur > 0:
             try:
@@ -205,18 +236,22 @@ async def transcribe(video: UploadFile, script: str = Form(""), job: str = Form(
     if r.returncode != 0 or not wj.exists():
         return JSONResponse({"error": r.stderr[-2500:] or "transcription failed"}, status_code=500)
 
-    w, h, dur = await asyncio.to_thread(probe, vpath)
+    try:
+        w, h, dur, has_video = await asyncio.to_thread(probe, vpath)
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
     set_progress(jd, "processing video", 12)
     staged = PUBLIC / f"{name}.mp4"
-    ok = await asyncio.to_thread(transcode_1080, vpath, staged, w, h, dur, jd)
+    ok = await asyncio.to_thread(transcode_1080, vpath, staged, w, h, dur, jd, has_video)
     if not ok:
         shutil.copy(vpath, staged)
     words = json.loads(wj.read_text(encoding="utf-8"))["words"]
 
     set_progress(jd, "done", 100)
+    video_name = "staged.mp4" if (not has_video and ok) else vpath.name
     return {
         "job": name, "words": words,
-        "video_url": f"/api/file/{name}/{vpath.name}",
+        "video_url": f"/api/file/{name}/{video_name}",
         "width": w, "height": h, "duration": dur,
     }
 
@@ -231,7 +266,7 @@ def file(job: str, name: str):
         raise HTTPException(400, "bad path")
     if p.is_file():
         return FileResponse(p)
-    if name.startswith("src"):
+    if name.startswith("src") or name == "staged.mp4":
         alt = PUBLIC / f"{job}.mp4"
         if alt.is_file():
             return FileResponse(alt)
@@ -312,14 +347,17 @@ async def render(job: str = Form(...), words: str = Form(...), template: str = F
         return JSONResponse({"error": "bad words payload"}, 400)
 
     src = next(jd.glob("src.*"))
-    w, h, dur = await asyncio.to_thread(probe, src)
+    try:
+        w, h, dur, has_video = await asyncio.to_thread(probe, src)
+    except ValueError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
 
     # The staged 1080p copy is what Remotion actually renders. It can be gone —
     # swept after 24h, or wiped when the bundle was rebuilt — and without it the
     # render dies with an opaque "404 while downloading file". Re-stage it.
     staged = PUBLIC / f"{job}.mp4"
     if not staged.exists():
-        if not await asyncio.to_thread(transcode_1080, src, staged, w, h, dur, jd):
+        if not await asyncio.to_thread(transcode_1080, src, staged, w, h, dur, jd, has_video):
             await asyncio.to_thread(shutil.copy, src, staged)
     props = {
         # bare filename -> Remotion staticFile; renderjob.mjs copies the staged
