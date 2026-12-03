@@ -7,45 +7,55 @@
 <style>
   :root{
     color-scheme: dark;
-    --bg:#0c0e12; --panel:#14171d; --panel2:#1b1f27; --line:#282d37;
-    --ink:#eef0f5; --dim:#8b93a5; --accent:#ff5c39; --ok:#3ecf8e;
+    --bg:#08090d; --panel:#101218; --panel2:#171a23; --line:rgba(255,255,255,0.08);
+    --ink:#f3f4f8; --dim:#8a92a6; --accent:#ff5c39; --blue:#38bdf8; --ok:#22c55e;
   }
   *{ box-sizing:border-box; margin:0; padding:0; }
   html,body{ height:100%; }
-  body{ background:var(--bg); color:var(--ink); font:13.5px/1.5 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif; }
+  body{ background:var(--bg); color:var(--ink); font:13px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
   /* form controls don't inherit colour reliably — force it everywhere */
   button,input,select,textarea{ font:inherit; color:var(--ink); background-color:var(--bg); }
-  button{ cursor:pointer; }
-  select option{ background:#1b1f27; color:var(--ink); }
+  button{ cursor:pointer; transition:all .15s ease; }
+  select option{ background:#171a23; color:var(--ink); }
   input::placeholder,textarea::placeholder{ color:var(--dim); }
-  ::-webkit-scrollbar{ width:9px; height:9px; } ::-webkit-scrollbar-thumb{ background:#2c313c; border-radius:6px; }
+  ::-webkit-scrollbar{ width:7px; height:7px; } ::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.12); border-radius:6px; } ::-webkit-scrollbar-thumb:hover{ background:rgba(255,255,255,.22); }
 
-  header{ height:50px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; padding:0 16px; background:var(--panel); }
-  header .logo{ font-weight:800; } header .logo b{ color:var(--accent); }
-  header .tag{ color:var(--dim); font-size:11.5px; }
-  header .status{ margin-left:auto; font-size:11.5px; color:var(--dim); display:flex; align-items:center; gap:6px; }
-  header .dot{ width:7px; height:7px; border-radius:50%; background:var(--ok); }
+  header{ height:52px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; padding:0 18px; background:rgba(16,18,24,.92); backdrop-filter:blur(10px); }
+  header .logo{ font-weight:800; font-size:14.5px; letter-spacing:-.02em; display:flex; align-items:center; gap:8px; }
+  header .logo-mark{ width:24px; height:24px; border-radius:7px; background:linear-gradient(135deg,#ff5c39,#ff8a39); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:900; box-shadow:0 2px 10px rgba(255,92,57,.35); }
+  header .logo b{ color:var(--accent); }
+  header .tag{ color:var(--dim); font-size:11px; background:var(--panel2); border:1px solid var(--line); padding:2px 8px; border-radius:99px; }
+  header .hdr-actions{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+  header .status{ font-size:11.5px; color:var(--dim); display:flex; align-items:center; gap:6px; background:var(--panel2); border:1px solid var(--line); padding:4px 10px; border-radius:99px; }
+  header .dot{ width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+  .hdr-btn{ background:var(--panel2); border:1px solid var(--line); color:var(--ink); padding:6px 12px; border-radius:8px; font-size:12px; font-weight:600; }
+  .hdr-btn:hover{ border-color:rgba(255,255,255,.22); }
+  .hdr-btn.primary{ background:var(--accent); color:#1a0d08; border:0; font-weight:800; box-shadow:0 2px 12px rgba(255,92,57,.3); }
+  .hdr-btn.primary:hover{ opacity:.92; transform:translateY(-1px); }
 
-  main{ display:grid; grid-template-columns:1fr 400px; height:calc(100% - 50px); }
+  main{ display:grid; grid-template-columns:1fr 430px; height:calc(100% - 52px); }
   /* before a clip is loaded the sidebar is hidden, but the column it lives in
-     still took 400px — which pushed the upload box off-centre. */
+     still took 430px — which pushed the upload box off-centre. */
   main:has(aside[hidden]){ grid-template-columns:1fr; }
   @media(max-width:1080px){ main{ grid-template-columns:1fr; height:auto; } }
 
-  .stage{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:20px; overflow:auto; background:radial-gradient(60% 60% at 50% 40%, #12151b 0%, #0a0c10 100%); }
-  .upload{ width:100%; max-width:540px; display:flex; flex-direction:column; gap:14px; }
-  .drop{ border:1.5px dashed var(--line); border-radius:14px; padding:52px 24px; text-align:center; background:var(--panel); transition:.15s; }
-  .drop.hot,.drop:hover{ border-color:var(--accent); background:var(--panel2); }
-  .drop .big{ font-size:15.5px; font-weight:600; }
-  .drop .sub{ color:var(--dim); font-size:12.5px; margin-top:5px; }
+  .stage{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px; overflow:auto; background:radial-gradient(65% 55% at 50% 35%, #141824 0%, #08090d 100%); }
+  .upload{ width:100%; max-width:520px; display:flex; flex-direction:column; gap:14px; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,.55); }
+  .drop{ border:1.5px dashed rgba(255,255,255,.16); border-radius:14px; padding:42px 24px; text-align:center; background:rgba(255,255,255,.02); transition:.18s; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .drop.hot,.drop:hover{ border-color:var(--accent); background:rgba(255,92,57,.06); transform:translateY(-1px); }
+  .drop .drop-ic{ width:44px; height:44px; border-radius:12px; background:rgba(255,92,57,.12); color:var(--accent); display:flex; align-items:center; justify-content:center; margin-bottom:4px; }
+  .drop .big{ font-size:15px; font-weight:700; letter-spacing:-.01em; }
+  .drop .sub{ color:var(--dim); font-size:12px; }
   .drop input{ display:none; }
-  label.fld{ font-size:11.5px; color:var(--dim); display:block; margin-bottom:6px; }
-  textarea{ width:100%; min-height:88px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:11px; resize:vertical; }
-  .btn{ background:var(--accent); color:#1a0d08; border:0; border-radius:10px; padding:12px; font-weight:800; width:100%; }
-  .btn:disabled{ opacity:.45; cursor:default; }
+  label.fld{ font-size:11px; font-weight:600; color:var(--dim); display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:.06em; }
+  textarea{ width:100%; min-height:84px; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:11px; resize:vertical; font-size:12.5px; }
+  textarea:focus{ outline:none; border-color:var(--accent); }
+  .btn{ background:linear-gradient(135deg,#ff5c39,#ff7b39); color:#1a0d08; border:0; border-radius:10px; padding:12px; font-weight:800; width:100%; font-size:13px; box-shadow:0 4px 16px rgba(255,92,57,.28); }
+  .btn:hover:not(:disabled){ opacity:.94; transform:translateY(-1px); }
+  .btn:disabled{ opacity:.45; cursor:default; transform:none; }
   .err{ color:#ff7a7a; font-size:11.5px; white-space:pre-wrap; max-height:130px; overflow:auto; }
 
-  #playerWrap{ position:relative; width:min(48vh,430px); aspect-ratio:9/16; background:#000; border-radius:14px; overflow:hidden; box-shadow:0 20px 70px #000b, 0 0 0 1px #ffffff08; }
+  #playerWrap{ position:relative; width:min(52vh,440px); aspect-ratio:9/16; background:#000; border-radius:16px; overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.1); }
   #playerWrap.transp{ background-color:#1a1d24; background-image:linear-gradient(45deg,#252a34 25%,transparent 25%),linear-gradient(-45deg,#252a34 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#252a34 75%),linear-gradient(-45deg,transparent 75%,#252a34 75%); background-size:20px 20px; background-position:0 0,0 10px,10px -10px,-10px 0; }
   #player{ width:100%; height:100%; }
   .safezone-overlay{ position:absolute; inset:0; pointer-events:none; z-index:20; }
@@ -53,20 +63,27 @@
   .sz-top{ position:absolute; top:0; left:0; right:0; height:13%; background:rgba(255,60,60,.16); border-bottom:1.5px dashed rgba(255,100,100,.65); display:flex; align-items:flex-end; justify-content:center; padding-bottom:3px; font-size:9px; font-weight:700; color:rgba(255,180,180,.9); letter-spacing:.08em; text-transform:uppercase; }
   .sz-right{ position:absolute; top:38%; right:0; bottom:18%; width:15%; background:rgba(255,60,60,.14); border-left:1.5px dashed rgba(255,100,100,.6); }
   .sz-bot{ position:absolute; bottom:0; left:0; right:0; height:22%; background:rgba(255,60,60,.18); border-top:1.5px dashed rgba(255,100,100,.65); display:flex; align-items:flex-start; justify-content:center; padding-top:4px; font-size:9px; font-weight:700; color:rgba(255,180,180,.9); letter-spacing:.08em; text-transform:uppercase; }
-  .stage-bar{ display:flex; align-items:center; gap:6px; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:4px 8px; font-size:11px; color:var(--dim); }
-  .stage-bar button{ background:transparent; border:0; color:var(--dim); padding:3px 7px; border-radius:6px; font-size:11px; font-weight:600; }
-  .stage-bar button.on{ background:var(--panel2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
+  .stage-bar{ display:flex; align-items:center; gap:5px; background:rgba(16,18,24,.9); border:1px solid var(--line); border-radius:99px; padding:4px 10px; font-size:11px; color:var(--dim); backdrop-filter:blur(8px); }
+  .stage-bar button{ background:transparent; border:0; color:var(--dim); padding:3px 9px; border-radius:99px; font-size:11px; font-weight:600; }
+  .stage-bar button.on{ background:var(--panel2); color:var(--ink); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); }
 
   aside{ border-left:1px solid var(--line); background:var(--panel); display:flex; flex-direction:column; min-height:0; }
   aside[hidden]{ display:none; }   /* display:flex above would otherwise beat the UA [hidden] rule */
   @media(max-width:1080px){ aside{ border-left:0; border-top:1px solid var(--line); height:78vh; } }
 
-  /* ---- tabs ---- */
-  .tabs{ display:flex; gap:4px; padding:9px 10px; border-bottom:1px solid var(--line); flex:0 0 auto; }
-  .tabs button{ flex:1; background:transparent; border:0; color:var(--dim); padding:8px 4px; border-radius:8px; font-size:12.5px; font-weight:600; }
-  .tabs button.on{ background:var(--panel2); color:var(--ink); box-shadow:inset 0 0 0 1px var(--line); }
+  /* ---- studio tool dock tabs ---- */
+  .tabs{ display:flex; gap:3px; padding:8px 10px; border-bottom:1px solid var(--line); flex:0 0 auto; background:rgba(8,9,13,.45); }
+  .tabs button{ flex:1; background:transparent; border:1px solid transparent; color:var(--dim); padding:7px 4px; border-radius:9px; font-size:11px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .tabs button svg{ width:15px; height:15px; opacity:.75; }
+  .tabs button:hover{ color:var(--ink); background:rgba(255,255,255,.03); }
+  .tabs button.on{ background:var(--panel2); color:var(--ink); border-color:rgba(255,255,255,.1); box-shadow:0 2px 8px rgba(0,0,0,.25); }
+  .tabs button.on svg{ opacity:1; color:var(--accent); }
   .pane{ flex:1 1 auto; overflow-y:auto; min-height:0; }
   .pane[hidden]{ display:none; }
+  .tcat-pills{ display:flex; gap:5px; overflow-x:auto; padding:6px 12px 2px; scrollbar-width:none; }
+  .tcat-pills::-webkit-scrollbar{ display:none; }
+  .tcat-pills button{ flex:0 0 auto; background:var(--bg); border:1px solid var(--line); color:var(--dim); border-radius:99px; padding:4px 10px; font-size:11px; font-weight:600; }
+  .tcat-pills button.on{ background:rgba(255,92,57,.14); border-color:var(--accent); color:var(--ink); }
 
   .sec{ padding:14px 15px; border-bottom:1px solid var(--line); }
   .sec h3{ font-size:10.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--dim); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; white-space:nowrap; }
@@ -225,9 +242,13 @@
 </head>
 <body>
 <header>
-  <div class="logo">Caption <b>Studio</b></div>
-  <div class="tag">local · premium captions · Hinglish</div>
-  <div class="status"><span class="dot" id="dot"></span><span id="statusText">ready</span></div>
+  <div class="logo"><span class="logo-mark">C</span> Caption <b>Studio</b></div>
+  <div class="tag">local · offline · Hinglish</div>
+  <div class="hdr-actions">
+    <button class="hdr-btn" id="newClipBtn" type="button" hidden>← New Clip</button>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">ready</span></div>
+    <button class="hdr-btn primary" id="topExportBtn" type="button" hidden>Export</button>
+  </div>
 </header>
 
 <main>
@@ -235,8 +256,9 @@
     <div class="upload" id="upload">
       <label class="drop" id="drop">
         <input type="file" id="file" accept="video/*">
-        <div class="big">Drop a clip — or click to choose</div>
-        <div class="sub">MP4 / MOV · a reel, 15–60 seconds</div>
+        <div class="drop-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="big">Drop your video — or click to browse</div>
+        <div class="sub">MP4 / MOV / WebM · Reels, Shorts, or TikTok</div>
       </label>
       <div>
         <label class="fld">Language</label>
@@ -284,64 +306,15 @@
 
   <aside id="side" hidden>
     <div class="tabs" id="tabs">
-      <button data-p="text" class="on">Text</button>
-      <button data-p="tpl">Templates</button>
-      <button data-p="tr">Transitions</button>
+      <button data-p="words" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Captions</button>
+      <button data-p="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>Style</button>
+      <button data-p="tpl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Templates</button>
+      <button data-p="tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Animate</button>
+      <button data-p="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export</button>
     </div>
 
-    <!-- ================= TEXT ================= -->
-    <div class="pane" id="pane-text">
-      <div class="sec">
-        <h3>Layout</h3>
-        <div class="row"><label>Show</label>
-          <div class="seg" id="grp">
-            <button data-v="line" class="on">Line</button>
-            <button data-v="word">One word</button>
-          </div>
-        </div>
-        <div class="row"><label>Position</label>
-          <div class="seg" id="pos">
-            <button data-y="18">Top</button>
-            <button data-y="46" class="on">Center</button>
-            <button data-y="72">Bottom</button>
-          </div>
-        </div>
-        <div class="row"><label>Fine Y</label><input type="range" id="posy" min="10" max="88" value="46"><span class="val" id="posyV"></span></div>
-        <div class="row"><label>Per line</label><input type="range" id="maxchars" min="8" max="40" step="1" value="22"><span class="val" id="maxcharsV"></span></div>
-        <div class="row"><label>Letter Spacing</label><input type="range" id="letterspacing" min="-0.08" max="0.4" step="0.01" value="0"><span class="val" id="letterspacingV">0.00em</span></div>
-        <div class="row"><label>Line Spacing</label><input type="range" id="linespacing" min="0.1" max="2.0" step="0.05" value="1.15"><span class="val" id="linespacingV">1.15×</span></div>
-        <div class="hint">Center / a touch above is the Instagram-safe zone — the top progress bar and the bottom caption + buttons stay clear.</div>
-      </div>
-
-      <div class="sec">
-        <h3>Style <button id="savePreset">save preset</button></h3>
-        <div class="row"><label>Font</label><select id="font"></select>
-          <button class="mini-btn" id="uploadFontBtn" type="button" title="Upload .ttf / .otf / .woff2 font">+ Font</button>
-          <input type="file" id="uploadFontFile" accept=".ttf,.otf,.woff,.woff2" hidden>
-        </div>
-        <div class="row"><label>Size</label><input type="range" id="size" min="2.0" max="9" step="0.1" value="5"><span class="val" id="sizeV"></span></div>
-        <div class="row"><label>Text</label><input type="color" id="color" value="#ffffff">
-          <label style="width:auto;margin-left:4px">Accent</label><input type="color" id="accent" value="#ff5c39"></div>
-        <div class="row"><label>Outline</label><input type="range" id="outline" min="0" max="10" step="0.5" value="5"><span class="val" id="outlineV"></span></div>
-        <div class="row"><label>Caps</label>
-          <div class="seg" id="caps"><button data-v="false" class="on">Aa</button><button data-v="true">AA</button></div>
-        </div>
-        <div class="row"><label>Word Pop</label>
-          <div class="seg" id="popStyle">
-            <button data-v="pop" class="on">Pop</button>
-            <button data-v="jump">Bounce</button>
-            <button data-v="none">Off</button>
-          </div>
-        </div>
-        <div class="row"><label>Pop Scale</label><input type="range" id="popIntensity" min="0" max="2.5" step="0.1" value="1.0"><span class="val" id="popIntensityV">1.0×</span></div>
-        <div class="row"><label>Pop Fade</label>
-          <div class="seg" id="popFade">
-            <button data-v="true" class="on">On</button>
-            <button data-v="false">Off</button>
-          </div>
-        </div>
-      </div>
-
+    <!-- ================= CAPTIONS / WORDS ================= -->
+    <div class="pane" id="pane-words">
       <div class="sec">
         <h3>Words
           <span class="wtools">
@@ -393,8 +366,62 @@
           <div class="hint">Timings are re-spread across the same stretch of video, weighted by word length. Word count can change.</div>
         </div>
         <div class="words" id="words"></div>
-        <div class="hint">Type to fix · <b>Enter</b> adds a word after · <b>Backspace</b> on an empty word deletes it · <b>← →</b> move between words</div>
+        <div class="hint">Click any word to customize its emphasis or color · <b>Enter</b> adds a word · <b>Backspace</b> deletes empty · <b>← →</b> navigate</div>
         <div class="hint" id="aiHint" hidden></div>
+      </div>
+    </div>
+
+    <!-- ================= STYLE & LAYOUT ================= -->
+    <div class="pane" id="pane-text" hidden>
+      <div class="sec">
+        <h3>Layout</h3>
+        <div class="row"><label>Show</label>
+          <div class="seg" id="grp">
+            <button data-v="line" class="on">Line</button>
+            <button data-v="word">One word</button>
+          </div>
+        </div>
+        <div class="row"><label>Position</label>
+          <div class="seg" id="pos">
+            <button data-y="18">Top</button>
+            <button data-y="46" class="on">Center</button>
+            <button data-y="72">Bottom</button>
+          </div>
+        </div>
+        <div class="row"><label>Fine Y</label><input type="range" id="posy" min="10" max="88" value="46"><span class="val" id="posyV"></span></div>
+        <div class="row"><label>Per line</label><input type="range" id="maxchars" min="8" max="40" step="1" value="22"><span class="val" id="maxcharsV"></span></div>
+        <div class="row"><label>Letter Spacing</label><input type="range" id="letterspacing" min="-0.08" max="0.4" step="0.01" value="0"><span class="val" id="letterspacingV">0.00em</span></div>
+        <div class="row"><label>Line Spacing</label><input type="range" id="linespacing" min="0.1" max="2.0" step="0.05" value="1.15"><span class="val" id="linespacingV">1.15×</span></div>
+        <div class="hint">Use the Safe Zone bar below the preview to check Reels, TikTok, or Shorts UI boundaries.</div>
+      </div>
+
+      <div class="sec">
+        <h3>Style <button id="savePreset">save preset</button></h3>
+        <div class="row"><label>Font</label><select id="font"></select>
+          <button class="mini-btn" id="uploadFontBtn" type="button" title="Upload .ttf / .otf / .woff2 font">+ Font</button>
+          <input type="file" id="uploadFontFile" accept=".ttf,.otf,.woff,.woff2" hidden>
+        </div>
+        <div class="row"><label>Size</label><input type="range" id="size" min="2.0" max="9" step="0.1" value="5"><span class="val" id="sizeV"></span></div>
+        <div class="row"><label>Text</label><input type="color" id="color" value="#ffffff">
+          <label style="width:auto;margin-left:4px">Accent</label><input type="color" id="accent" value="#ff5c39"></div>
+        <div class="row"><label>Outline</label><input type="range" id="outline" min="0" max="10" step="0.5" value="5"><span class="val" id="outlineV"></span></div>
+        <div class="row"><label>Caps</label>
+          <div class="seg" id="caps"><button data-v="false" class="on">Aa</button><button data-v="true">AA</button></div>
+        </div>
+        <div class="row"><label>Word Pop</label>
+          <div class="seg" id="popStyle">
+            <button data-v="pop" class="on">Pop</button>
+            <button data-v="jump">Bounce</button>
+            <button data-v="none">Off</button>
+          </div>
+        </div>
+        <div class="row"><label>Pop Scale</label><input type="range" id="popIntensity" min="0" max="2.5" step="0.1" value="1.0"><span class="val" id="popIntensityV">1.0×</span></div>
+        <div class="row"><label>Pop Fade</label>
+          <div class="seg" id="popFade">
+            <button data-v="true" class="on">On</button>
+            <button data-v="false">Off</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -437,6 +464,13 @@
         <div class="tsearch-label">All Templates</div>
         <input id="tsearch" placeholder="Find a template">
       </div>
+      <div class="tcat-pills" id="tplCats">
+        <button data-c="all" class="on" type="button">All</button>
+        <button data-c="boxed" type="button">Boxed</button>
+        <button data-c="splash" type="button">Splash</button>
+        <button data-c="glow" type="button">Glow</button>
+        <button data-c="custom" type="button">Custom</button>
+      </div>
       <div class="gallery" id="gallery"></div>
     </div>
 
@@ -474,48 +508,52 @@
       </div>
     </div>
 
-    <div class="foot">
-      <div class="row" style="margin:0 0 8px">
-        <label>Size</label>
-        <div class="seg" id="outh">
-          <button data-v="1080" class="on">1080p</button>
-          <button data-v="720">720p</button>
+    <!-- ================= EXPORT ================= -->
+    <div class="pane" id="pane-export" hidden>
+      <div class="sec" style="border:0">
+        <h3>Video & Subtitle Export</h3>
+        <div class="row" style="margin:0 0 10px">
+          <label>Size</label>
+          <div class="seg" id="outh">
+            <button data-v="1080" class="on">1080p</button>
+            <button data-v="720">720p</button>
+          </div>
         </div>
-      </div>
-      <div class="row" style="margin:0 0 8px">
-        <label>Quality</label>
-        <div class="seg" id="outq">
-          <button data-v="high" class="on">High</button>
-          <button data-v="balanced">Balanced</button>
-          <button data-v="small">Small file</button>
+        <div class="row" style="margin:0 0 10px">
+          <label>Quality</label>
+          <div class="seg" id="outq">
+            <button data-v="high" class="on">High</button>
+            <button data-v="balanced">Balanced</button>
+            <button data-v="small">Small file</button>
+          </div>
         </div>
-      </div>
-      <div class="row" style="margin:0 0 8px">
-        <label>Background</label>
-        <div class="seg" id="chromaBg">
-          <button data-v="" class="on">Video</button>
-          <button data-v="#000000">Black</button>
-          <button data-v="#00FF00">Green</button>
-          <button data-v="#0000FF">Blue</button>
-          <button data-v="transparent" title="ProRes 4444 .MOV with transparent alpha channel">Alpha</button>
+        <div class="row" style="margin:0 0 10px">
+          <label>Background</label>
+          <div class="seg" id="chromaBg">
+            <button data-v="" class="on">Video</button>
+            <button data-v="#000000">Black</button>
+            <button data-v="#00FF00">Green</button>
+            <button data-v="#0000FF">Blue</button>
+            <button data-v="transparent" title="ProRes 4444 .MOV with transparent alpha channel">Alpha</button>
+          </div>
         </div>
-      </div>
-      <div class="row" style="margin:0 0 10px">
-        <label>Audio Clean</label>
-        <div class="seg" id="audioClean">
-          <button data-v="false" class="on">Off</button>
-          <button data-v="true">Voice Boost</button>
+        <div class="row" style="margin:0 0 14px">
+          <label>Audio Clean</label>
+          <div class="seg" id="audioClean">
+            <button data-v="false" class="on">Off</button>
+            <button data-v="true">Voice Boost</button>
+          </div>
         </div>
+        <button class="btn" id="export">Export MP4</button>
+        <div class="sub-exports">
+          <button id="dlSrt" type="button">⬇ Download .SRT</button>
+          <button id="dlVtt" type="button">⬇ Download .VTT</button>
+        </div>
+        <div id="rbar" hidden><i></i></div>
+        <div class="prog" id="prog"></div>
+        <div class="err" id="err2"></div>
+        <div id="dlwrap"></div>
       </div>
-      <button class="btn" id="export">Export MP4</button>
-      <div class="sub-exports">
-        <button id="dlSrt" type="button">⬇ Download .SRT</button>
-        <button id="dlVtt" type="button">⬇ Download .VTT</button>
-      </div>
-      <div id="rbar" hidden><i></i></div>
-      <div class="prog" id="prog"></div>
-      <div class="err" id="err2"></div>
-      <div id="dlwrap"></div>
     </div>
   </aside>
 </main>
@@ -842,6 +880,13 @@ function openEditor(){
       <button data-sz="shorts" type="button">Shorts</button>
     </div>`;
   $("#side").hidden = false;
+  $("#newClipBtn").hidden = false;
+  $("#topExportBtn").hidden = false;
+  $("#newClipBtn").onclick = () => location.reload();
+  $("#topExportBtn").onclick = () => {
+    const expBtn = $('#tabs button[data-p="export"]');
+    if (expBtn) expBtn.click();
+  };
 
   $("#safeZoneBar").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -874,10 +919,11 @@ function openEditor(){
 }
 
 function buildTabs(){
+  const panes = ["words","text","tpl","tr","export"];
   $("#tabs").addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return;
     [...$("#tabs").children].forEach(x=>x.classList.toggle("on", x===b));
-    ["text","tpl","tr"].forEach(p => $("#pane-"+p).hidden = (p !== b.dataset.p));
+    panes.forEach(p => $("#pane-"+p).hidden = (p !== b.dataset.p));
   });
 }
 
@@ -927,13 +973,19 @@ function cardPreview(key, customStyle = null){
   return wrap;
 }
 
+let activeTplCat = "all";
 function buildGallery(){
   const g = $("#gallery"); g.innerHTML = "";
   const q = ($("#tsearch").value || "").toLowerCase().trim();
   (CS.TEMPLATES || []).forEach(k => {
     const d = TD()[k] || {};
+    const def = TPL()[k] || {};
     if (q && !((d.name||k) + " " + (d.hint||"")).toLowerCase().includes(q)) return;
-    const isCust = !!(TPL()[k]?.isCustomStyle);
+    const isCust = !!(def.isCustomStyle);
+    if (activeTplCat === "boxed" && !(def.lineBg || def.act?.bg)) return;
+    if (activeTplCat === "splash" && !((def.act?.scale || 1) >= 1.6)) return;
+    if (activeTplCat === "glow" && !(def.glow || def.pulse || def.act?.glow)) return;
+    if (activeTplCat === "custom" && !isCust) return;
     const card = document.createElement("div");
     card.className = "tcard" + (k === S.template ? " on" : "");
     card.dataset.t = k;
@@ -953,6 +1005,12 @@ function buildGallery(){
 }
 
 $("#tsearch").addEventListener("input", buildGallery);
+$("#tplCats").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  activeTplCat = b.dataset.c || "all";
+  segOn("#tplCats", b);
+  buildGallery();
+});
 
 $("#gallery").addEventListener("click", e => {
   if (e.target.closest("input[type=color]")) return;
