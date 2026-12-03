@@ -353,7 +353,7 @@ export function wordCss(def, st, o = {}) {
   // via filter: drop-shadow(), which acts on the painted (clipped) pixels.
   const grads = !!((def.grad && !(on && !a.grad)) || (on && a.grad));
   const dropC = st.shadowColor || def.dropColor || (grads ? "rgba(0,0,0,.55)" : (isCustomAccent ? accent : (def.accent || accent)));
-  const glowC = (on && st.actGlow > 0) ? accent : (st.glowColor || (isCustomAccent ? accent : (def.accent || accent)));
+  const glowC = (on && st.actGlow > 0) ? accent : (st.glowSize > 0 ? color : (isCustomAccent ? accent : (def.accent || accent)));
   const glowN = (on ? (st.actGlow || a.glow || 0) : 0) || st.glowSize || def.glow || 0;
   const outCol = st.outlineColor || "#000";
   const dropN = st.shadowSize || def.drop || 0;
