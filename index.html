@@ -396,17 +396,50 @@
       </div>
 
       <div class="sec">
-        <h3>Style <button id="savePreset">save preset</button></h3>
+        <h3>1 · Normal Text <button id="savePreset">save preset</button></h3>
         <div class="row"><label>Font</label><select id="font"></select>
           <button class="mini-btn" id="uploadFontBtn" type="button" title="Upload .ttf / .otf / .woff2 font">+ Font</button>
           <input type="file" id="uploadFontFile" accept=".ttf,.otf,.woff,.woff2" hidden>
         </div>
+        <div class="row"><label>Weight</label>
+          <select id="fontWeight">
+            <option value="">Template Default</option>
+            <option value="400">Regular (400)</option>
+            <option value="600">SemiBold (600)</option>
+            <option value="700">Bold (700)</option>
+            <option value="800">ExtraBold (800)</option>
+            <option value="900">Black (900)</option>
+          </select>
+        </div>
         <div class="row"><label>Size</label><input type="range" id="size" min="2.0" max="9" step="0.1" value="5"><span class="val" id="sizeV"></span></div>
-        <div class="row"><label>Text</label><input type="color" id="color" value="#ffffff">
-          <label style="width:auto;margin-left:4px">Accent</label><input type="color" id="accent" value="#ff5c39"></div>
-        <div class="row"><label>Outline</label><input type="range" id="outline" min="0" max="10" step="0.5" value="5"><span class="val" id="outlineV"></span></div>
-        <div class="row"><label>Caps</label>
+        <div class="row"><label>Fill Color</label><input type="color" id="color" value="#ffffff">
+          <label style="width:auto;margin-left:6px">Opacity</label><input type="range" id="textOpacity" min="0.2" max="1" step="0.05" value="1"><span class="val" id="textOpacityV">100%</span>
+        </div>
+        <div class="row"><label>Case / Style</label>
           <div class="seg" id="caps"><button data-v="false" class="on">Aa</button><button data-v="true">AA</button></div>
+          <div class="seg" id="fontItalic" style="flex:0.7"><button data-v="false" class="on">Norm</button><button data-v="true"><i>Italic</i></button></div>
+        </div>
+        <div class="row"><label>Outline</label><input type="range" id="outline" min="0" max="10" step="0.5" value="5"><span class="val" id="outlineV"></span>
+          <input type="color" id="outlineColor" value="#000000" title="Outline Color">
+        </div>
+        <div class="row"><label>Shadow</label><input type="range" id="shadowSize" min="0" max="0.18" step="0.01" value="0"><span class="val" id="shadowSizeV">0.00</span>
+          <input type="color" id="shadowColor" value="#000000" title="Shadow Color">
+        </div>
+        <div class="row"><label>Glow</label><input type="range" id="glowSize" min="0" max="0.80" step="0.05" value="0"><span class="val" id="glowSizeV">0.00</span>
+          <input type="color" id="glowColor" value="#ffffff" title="Glow Color">
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>2 · Accent / Active Text</h3>
+        <div class="row"><label>Accent Color</label><input type="color" id="accent" value="#ff5c39">
+          <label style="width:auto;margin-left:6px">Pulse</label>
+          <div class="seg" id="actPulse"><button data-v="false" class="on">Off</button><button data-v="true">On</button></div>
+        </div>
+        <div class="row"><label>Accent Glow</label><input type="range" id="actGlow" min="0" max="0.80" step="0.05" value="0"><span class="val" id="actGlowV">0.00</span></div>
+        <div class="row"><label>Highlight</label>
+          <div class="seg" id="actBg"><button data-v="false" class="on">Text</button><button data-v="true">Pill Box</button></div>
+          <div class="seg" id="actUnderline" style="flex:0.8"><button data-v="false" class="on">No Line</button><button data-v="true"><u>Rule</u></button></div>
         </div>
         <div class="row"><label>Word Pop</label>
           <div class="seg" id="popStyle">
@@ -721,7 +754,7 @@
   </div>
 </div>
 
-<script src="/static/player.js?v=3.0"></script>
+<script src="/static/player.js?v=3.1"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -827,7 +860,10 @@ const S = {
            outline:2, posYPct:46, uppercase:false, oneWord:false, maxCharsPerLine:26,
            letterSpacing:0, lineSpacing:1.15,
            wordPop:1.0, wordBounce:"pop", wordFade:true,
-           motionMode:"smooth", wordStagger:70, animateOut:false },
+           motionMode:"smooth", wordStagger:70, animateOut:false,
+           fontWeight:null, fontItalic:false, outlineColor:"#000000",
+           shadowSize:0, shadowColor:"#000000", glowSize:0, glowColor:"#ffffff",
+           textOpacity:1.0, actGlow:0, actPulse:false, actBg:false, actUnderline:false },
   ranges: [],
   chromaBg: "",
   audioClean: false,
@@ -1097,9 +1133,14 @@ function applyTemplateDefaults(t){
 }
 
 function bindControls(){
-  const map = { size:"fontSizePct", outline:"outline", posy:"posYPct", maxchars:"maxCharsPerLine", letterspacing:"letterSpacing", linespacing:"lineSpacing" };
+  const map = { size:"fontSizePct", outline:"outline", posy:"posYPct", maxchars:"maxCharsPerLine", letterspacing:"letterSpacing", linespacing:"lineSpacing", shadowSize:"shadowSize", glowSize:"glowSize", textOpacity:"textOpacity", actGlow:"actGlow" };
   Object.keys(map).forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[map[id]] = +$("#"+id).value; syncVals(); push(); savePresetQuiet(); }));
-  ["color","accent"].forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[id]=$("#"+id).value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); }));
+  ["color","accent","outlineColor","shadowColor","glowColor"].forEach(id => $("#"+id).addEventListener("input", ()=>{ S.style[id]=$("#"+id).value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); }));
+  $("#fontWeight").addEventListener("change", ()=>{ S.style.fontWeight = $("#fontWeight").value ? +$("#fontWeight").value : null; push(); savePresetQuiet(); });
+  ["fontItalic","actPulse","actBg","actUnderline"].forEach(id => $("#"+id).addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    S.style[id] = b.dataset.v === "true"; segOn("#"+id, b); push(); savePresetQuiet();
+  }));
   $("#font").addEventListener("change", ()=>{ S.style.font=$("#font").value; push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); });
   $("#caps").addEventListener("click", e=>{ const b=e.target.closest("button"); if(!b) return;
     S.style.uppercase = b.dataset.v==="true"; segOn("#caps", b); push(); savePresetQuiet(); buildGallery(); renderUserPresets(); renderCustomStyles(); });
@@ -1311,6 +1352,17 @@ function syncVals(){
   $("#wordStaggerV").textContent = ws + "ms";
   const ao = !!S.style.animateOut;
   [...$("#animateOut").children].forEach(x=>x.classList.toggle("on", (x.dataset.v === "true") === ao));
+  $("#fontWeight").value = S.style.fontWeight || "";
+  $("#outlineColor").value = S.style.outlineColor || "#000000";
+  const sh = S.style.shadowSize || 0; $("#shadowSize").value = sh; $("#shadowSizeV").textContent = sh.toFixed(2);
+  $("#shadowColor").value = S.style.shadowColor || "#000000";
+  const gl = S.style.glowSize || 0; $("#glowSize").value = gl; $("#glowSizeV").textContent = gl.toFixed(2);
+  $("#glowColor").value = S.style.glowColor || "#ffffff";
+  const op = S.style.textOpacity != null ? S.style.textOpacity : 1.0; $("#textOpacity").value = op; $("#textOpacityV").textContent = Math.round(op * 100) + "%";
+  const ag = S.style.actGlow || 0; $("#actGlow").value = ag; $("#actGlowV").textContent = ag.toFixed(2);
+  ["fontItalic","actPulse","actBg","actUnderline"].forEach(id => {
+    [...$("#"+id).children].forEach(x=>x.classList.toggle("on", (x.dataset.v === "true") === !!S.style[id]));
+  });
 }
 
 function push(){
@@ -2176,6 +2228,18 @@ async function doExport(){
   fd.append("animateout", String(!!S.style.animateOut));
   fd.append("chromabg", S.chromaBg || "");
   fd.append("audioclean", String(!!S.audioClean));
+  if (S.style.fontWeight) fd.append("fontweight", String(S.style.fontWeight));
+  fd.append("fontitalic", String(!!S.style.fontItalic));
+  fd.append("outlinecolor", S.style.outlineColor || "#000000");
+  fd.append("shadowsize", String(S.style.shadowSize || 0));
+  fd.append("shadowcolor", S.style.shadowColor || "#000000");
+  fd.append("glowsize", String(S.style.glowSize || 0));
+  fd.append("glowcolor", S.style.glowColor || "#ffffff");
+  fd.append("textopacity", String(S.style.textOpacity != null ? S.style.textOpacity : 1.0));
+  fd.append("actglow", String(S.style.actGlow || 0));
+  fd.append("actpulse", String(!!S.style.actPulse));
+  fd.append("actbg", String(!!S.style.actBg));
+  fd.append("actunderline", String(!!S.style.actUnderline));
   fd.append("font", S.style.font);
   fd.append("size", S.style.fontSizePct);
   fd.append("color", S.style.color);

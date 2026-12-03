@@ -135,7 +135,7 @@ function Word({ w, i, activeIdx, emphIdx, splash, lineStart, def, st, ff, ffAct,
     }
   }
 
-  if (def.pulse) {
+  if (def.pulse || (active && st.actPulse)) {
     const p = 0.7 + 0.3 * Math.abs(Math.sin((frame / fps) * 2.4));
     css.textShadow = [css.textShadow, `0 0 ${(0.18 * p).toFixed(3)}em ${st.accent}`].filter(Boolean).join(", ");
   }

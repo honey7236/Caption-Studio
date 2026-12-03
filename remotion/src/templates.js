@@ -289,8 +289,8 @@ export function wordCss(def, st, o = {}) {
     padding: "0.05em 0.16em",
     borderRadius: `${(on && a.radius) || 0.12}em`,
     fontFamily: (on && a.font && ffAct) || ff,
-    fontStyle: on && a.italic ? "italic" : "normal",
-    fontWeight: (on && a.weight) || def.weight || 800,
+    fontStyle: (on && a.italic) || st.fontItalic ? "italic" : "normal",
+    fontWeight: (on && a.weight) || st.fontWeight || def.weight || 800,
     lineHeight: st.lineSpacing != null ? st.lineSpacing : (def.lh ?? 1.15),
     letterSpacing: st.letterSpacing != null ? `${st.letterSpacing}em` : (def.ls ? `${def.ls}em` : "normal"),
     textTransform: caps ? "uppercase" : "none",
@@ -352,21 +352,23 @@ export function wordCss(def, st, o = {}) {
   // would show straight THROUGH the glyphs. Those templates get the same look
   // via filter: drop-shadow(), which acts on the painted (clipped) pixels.
   const grads = !!((def.grad && !(on && !a.grad)) || (on && a.grad));
-  const dropC = def.dropColor || (grads ? "rgba(0,0,0,.55)" : (isCustomAccent ? accent : (def.accent || accent)));
-  const glowC = isCustomAccent ? accent : (def.accent || accent);
-  const glowN = (on && a.glow) || def.glow || 0;
+  const dropC = st.shadowColor || def.dropColor || (grads ? "rgba(0,0,0,.55)" : (isCustomAccent ? accent : (def.accent || accent)));
+  const glowC = (on && st.actGlow > 0) ? accent : (st.glowColor || (isCustomAccent ? accent : (def.accent || accent)));
+  const glowN = (on ? (st.actGlow || a.glow || 0) : 0) || st.glowSize || def.glow || 0;
+  const outCol = st.outlineColor || "#000";
+  const dropN = st.shadowSize || def.drop || 0;
 
   if (grads) {
-    const f = [`drop-shadow(0 ${(def.drop || 0.04)}em ${(def.drop || 0.05) * 2}em ${dropC})`];
+    const f = [`drop-shadow(0 ${(dropN || 0.04)}em ${(dropN || 0.05) * 2}em ${dropC})`];
     if (glowN) f.push(`drop-shadow(0 0 ${(glowN * 0.6).toFixed(2)}em ${glowC})`,
                       `drop-shadow(0 0 ${(glowN * 1.3).toFixed(2)}em ${glowC})`);
     s.filter = [s.filter, ...f].filter(Boolean).join(" ");
   } else {
     const shadows = [];
-    if (oEm > 0 && !def.stroke) shadows.push(outlineEm(oEm));
-    if (def.drop) shadows.push(`${def.drop}em ${def.drop}em 0 ${dropC}`);
-    if (glowN) shadows.push(glowEm(glowN, glowC));
-    if (!def.stroke && !def.drop && !glowN && oEm === 0) shadows.push("0 0.05em 0.16em rgba(0,0,0,.55)");
+    if (oEm > 0 && !def.stroke) shadows.push(outlineEm(oEm, outCol));
+    if (dropN > 0) shadows.push(`${dropN}em ${dropN}em 0.04em ${dropC}`);
+    if (glowN > 0) shadows.push(glowEm(glowN, glowC));
+    if (!def.stroke && !dropN && !glowN && oEm === 0) shadows.push("0 0.05em 0.16em rgba(0,0,0,.55)");
     const sh = join(...shadows);
     if (sh) s.textShadow = sh;
   }
@@ -392,7 +394,7 @@ export function wordCss(def, st, o = {}) {
         }
       }
       Object.assign(s, asGradient(actGrad));
-    } else if (a.bg) {
+    } else if (a.bg || st.actBg) {
       s.background = accent;
       s.backgroundImage = "none";
       s.WebkitBackgroundClip = "border-box";
@@ -410,9 +412,10 @@ export function wordCss(def, st, o = {}) {
       s.WebkitBackgroundClip = "border-box";
       s.backgroundClip = "border-box";
     }
-    if (a.underline) s.boxShadow = `inset 0 -0.08em 0 ${accent}`;
+    if (a.underline || st.actUnderline) s.boxShadow = `inset 0 -0.08em 0 ${accent}`;
   }
   if (!active && idle.opacity != null) s.opacity = (st.wordFade === false || passed) ? 1 : idle.opacity;
+  if (st.textOpacity != null && st.textOpacity < 1) s.opacity = (s.opacity ?? 1) * st.textOpacity;
   if (!active && idle.blur) s.filter = [s.filter, `blur(${idle.blur}em)`].filter(Boolean).join(" ");
 
   return s;
